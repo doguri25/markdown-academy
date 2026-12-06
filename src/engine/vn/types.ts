@@ -10,21 +10,39 @@ export type Expression =
   | 'celebrate'
   | 'serious'
   | 'confident'
-  | 'encouraging';
+  | 'encouraging'
+  | 'excited'
+  | 'curious'
+  | 'flustered'
+  | 'proud'
+  | 'amazed'
+  | 'relieved';
 
-export type ActionType =
-  | 'none'
-  | 'enter-left'
-  | 'enter-right'
-  | 'nod'
-  | 'jump'
-  | 'shake'
-  | 'lean-in'
-  | 'step-back'
-  | 'wave'
-  | 'cheer'
-  | 'ponder'
-  | 'present';
+export const ALL_ACTIONS = [
+  'none',
+  'enter-left',
+  'enter-right',
+  'nod',
+  'jump',
+  'shake',
+  'lean-in',
+  'step-back',
+  'wave',
+  'cheer',
+  'ponder',
+  'present',
+  'bow',
+  'gasp',
+  'double-hop',
+  'sigh',
+  'point',
+  'flustered',
+  'proud-puff',
+  'sway',
+  'spotlight',
+] as const;
+
+export type ActionType = (typeof ALL_ACTIONS)[number];
 
 export type BackgroundId = 'academy-gate' | 'magic-library' | 'guild-workshop' | 'grand-hall';
 
@@ -44,6 +62,12 @@ export const EXPRESSION_META: Record<Expression, ExpressionMeta> = {
   serious: { tag: '진지함', labelKo: '진지함', glowColor: 'rgba(244, 63, 94, 0.3)', accentHex: '#FB7185' },
   confident: { tag: '자신감', labelKo: '자신감', glowColor: 'rgba(45, 212, 191, 0.34)', accentHex: '#5EEAD4' },
   encouraging: { tag: '격려', labelKo: '격려', glowColor: 'rgba(129, 140, 248, 0.34)', accentHex: '#A5B4FC' },
+  excited: { tag: '신남', labelKo: '신남', glowColor: 'rgba(251, 191, 36, 0.42)', accentHex: '#FBBF24' },
+  curious: { tag: '호기심', labelKo: '호기심', glowColor: 'rgba(56, 189, 248, 0.38)', accentHex: '#67E8F9' },
+  flustered: { tag: '당황', labelKo: '당황', glowColor: 'rgba(125, 211, 252, 0.36)', accentHex: '#93C5FD' },
+  proud: { tag: '뿌듯', labelKo: '뿌듯', glowColor: 'rgba(250, 204, 21, 0.40)', accentHex: '#FACC15' },
+  amazed: { tag: '감탄', labelKo: '감탄', glowColor: 'rgba(249, 115, 22, 0.38)', accentHex: '#FDBA74' },
+  relieved: { tag: '안도', labelKo: '안도', glowColor: 'rgba(52, 211, 153, 0.34)', accentHex: '#6EE7B7' },
 };
 
 export interface CharacterMeta {
@@ -72,6 +96,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
       serious: '/assets/chars/luna-serious.webp',
       confident: '/assets/chars/luna-serious.webp',
       encouraging: '/assets/chars/luna-happy.webp',
+      excited: '/assets/chars/luna-happy.webp',
+      curious: '/assets/chars/luna-thinking.webp',
+      flustered: '/assets/chars/luna-surprised.webp',
+      proud: '/assets/chars/luna-happy.webp',
+      amazed: '/assets/chars/luna-surprised.webp',
+      relieved: '/assets/chars/luna-default.webp',
     },
     accentColor: '#0891B2',
   },
@@ -90,6 +120,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
       serious: '/assets/chars/kain-serious.webp',
       confident: '/assets/chars/kain-confident.webp',
       encouraging: '/assets/chars/kain-confident.webp',
+      excited: '/assets/chars/kain-happy.webp',
+      curious: '/assets/chars/kain-thinking.webp',
+      flustered: '/assets/chars/kain-thinking.webp',
+      proud: '/assets/chars/kain-happy.webp',
+      amazed: '/assets/chars/kain-serious.webp',
+      relieved: '/assets/chars/kain-default.webp',
     },
     accentColor: '#CA8A04',
   },
@@ -108,6 +144,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
       serious: '/assets/chars/pico-thinking.webp',
       confident: '/assets/chars/pico-happy.webp',
       encouraging: '/assets/chars/pico-happy.webp',
+      excited: '/assets/chars/pico-happy.webp',
+      curious: '/assets/chars/pico-thinking.webp',
+      flustered: '/assets/chars/pico-surprised.webp',
+      proud: '/assets/chars/pico-happy.webp',
+      amazed: '/assets/chars/pico-surprised.webp',
+      relieved: '/assets/chars/pico-default.webp',
     },
     accentColor: '#EA580C',
   },
@@ -126,6 +168,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
       serious: '/assets/chars/sera-default.webp',
       confident: '/assets/chars/sera-default.webp',
       encouraging: '/assets/chars/sera-default.webp',
+      excited: '/assets/chars/sera-default.webp',
+      curious: '/assets/chars/sera-default.webp',
+      flustered: '/assets/chars/sera-default.webp',
+      proud: '/assets/chars/sera-default.webp',
+      amazed: '/assets/chars/sera-default.webp',
+      relieved: '/assets/chars/sera-default.webp',
     },
     accentColor: '#0F766E',
   },
@@ -177,6 +225,8 @@ export type StageStep =
       speaker: CharacterId;
       expression?: Expression;
       action?: ActionType;
+      listenerExpression?: Expression;
+      listenerAction?: ActionType;
       background?: BackgroundId;
       cast?: { left?: CharacterId; right?: CharacterId };
       text: string;
@@ -195,6 +245,9 @@ export type StageStep =
         isCorrect: boolean;
         reactionText: string;
         reactionExpression: Expression;
+        reactionAction?: ActionType;
+        listenerExpression?: Expression;
+        listenerAction?: ActionType;
       }>;
     }
   | {

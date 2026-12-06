@@ -171,7 +171,7 @@ body {
   animation-fill-mode: both;
 }
 .vn-act-multi {
-  animation-duration: 600ms;
+  animation-duration: 640ms;
 }
 .vn-act-enter-left { animation-name: vnActEnterLeft; }
 .vn-act-enter-right { animation-name: vnActEnterRight; }
@@ -184,11 +184,27 @@ body {
 .vn-act-cheer { animation-name: vnActCheer; }
 .vn-act-ponder { animation-name: vnActPonder; }
 .vn-act-present { animation-name: vnActPresent; }
+.vn-act-bow { animation-name: vnActBow; }
+.vn-act-gasp { animation-name: vnActGasp; }
+.vn-act-double-hop { animation-name: vnActDoubleHop; }
+.vn-act-sigh { animation-name: vnActSigh; }
+.vn-act-point { animation-name: vnActPoint; }
+.vn-act-flustered { animation-name: vnActFlustered; }
+.vn-act-proud-puff { animation-name: vnActProudPuff; }
+.vn-act-sway { animation-name: vnActSway; }
+.vn-act-spotlight { animation-name: vnActSpotlight; }
 .vn-act-happy { animation-name: vnActHappy; }
 .vn-act-surprised { animation-name: vnActSurprised; }
 .vn-act-thinking { animation-name: vnActThinking; }
 .vn-act-serious { animation-name: vnActSerious; }
 .vn-act-confident { animation-name: vnActConfident; }
+.vn-act-excited { animation-name: vnActExcited; }
+.vn-act-curious { animation-name: vnActCurious; }
+.vn-act-proud { animation-name: vnActProud; }
+.vn-act-amazed { animation-name: vnActAmazed; }
+.vn-act-relieved { animation-name: vnActRelieved; }
+.vn-act-encouraging { animation-name: vnActEncouraging; }
+.vn-act-celebrate { animation-name: vnActCelebrate; }
 .vn-act-idle { animation-name: vnActIdle; }
 
 @keyframes vnIdleBreathe {
@@ -202,7 +218,91 @@ body {
 }
 .vn-idle-breathe {
   transform-origin: bottom center;
-  animation: vnIdleBreathe 3.6s ease-in-out infinite;
+  animation: vnIdleBreathe 3.5s ease-in-out infinite;
+}
+
+@keyframes vnIdleUpbeat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-0.6deg) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) rotate(0.8deg) scale(1.016);
+  }
+}
+.vn-idle-upbeat {
+  transform-origin: bottom center;
+  animation: vnIdleUpbeat 2.3s ease-in-out infinite;
+}
+
+@keyframes vnIdleCurious {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.3deg) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) rotate(0.8deg) scale(1.01);
+  }
+}
+.vn-idle-curious {
+  transform-origin: bottom center;
+  animation: vnIdleCurious 3.4s ease-in-out infinite;
+}
+
+@keyframes vnIdleNervous {
+  0%,
+  100% {
+    transform: translateX(-1.5px) translateY(0) scale(0.996);
+  }
+  50% {
+    transform: translateX(1.5px) translateY(-2.5px) scale(1.004);
+  }
+}
+.vn-idle-nervous {
+  transform-origin: bottom center;
+  animation: vnIdleNervous 1.8s ease-in-out infinite;
+}
+
+@keyframes vnIdlePoised {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.008);
+  }
+}
+.vn-idle-poised {
+  transform-origin: bottom center;
+  animation: vnIdlePoised 4.2s ease-in-out infinite;
+}
+
+@keyframes vnIdleListener {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.005);
+  }
+}
+.vn-idle-listener {
+  transform-origin: bottom center;
+  animation: vnIdleListener 4.6s ease-in-out infinite;
+}
+
+@keyframes vnTalkCadence {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-3.5px) scale(1.008, 0.994);
+  }
+}
+.vn-talk-cadence {
+  transform-origin: bottom center;
+  animation: vnTalkCadence 290ms ease-in-out infinite;
 }
 
 @keyframes vnEmotePop {
@@ -221,6 +321,68 @@ body {
 }
 .vn-emote-pop {
   animation: vnEmotePop 520ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+@keyframes vnEmoteFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.5);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.08);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.02);
+  }
+}
+.vn-emote-float {
+  animation: vnEmoteFloat 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes vnEmoteBounce {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.45) rotate(-8deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-7px) scale(1.14) rotate(6deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.06) rotate(3deg);
+  }
+}
+.vn-emote-bounce {
+  animation: vnEmoteBounce 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes vnEmoteSweat {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.6);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(0) scale(1.05);
+  }
+  100% {
+    opacity: 0.92;
+    transform: translateY(7px) scale(0.96);
+  }
+}
+.vn-emote-sweat {
+  animation: vnEmoteSweat 1.3s ease-in-out infinite alternate;
 }
 
 @keyframes vnActEnterLeft {
@@ -289,6 +451,60 @@ body {
   65% { transform: translateX(6px) translateY(-4px) rotate(1.1deg) scale(1.05); }
   100% { transform: translateX(2px) translateY(0) rotate(0.4deg) scale(1.04); }
 }
+@keyframes vnActBow {
+  0% { transform: translateY(0) rotate(0deg) scale(1.01); }
+  45% { transform: translateY(14px) rotate(2.2deg) scale(1.01); }
+  75% { transform: translateY(10px) rotate(1.4deg) scale(1.015); }
+  100% { transform: translateY(0) rotate(0deg) scale(1.02); }
+}
+@keyframes vnActGasp {
+  0% { transform: translateY(4px) scale(0.98); }
+  35% { transform: translateY(-16px) translateX(-6px) rotate(-2deg) scale(1.05); }
+  70% { transform: translateY(-4px) translateX(2px) rotate(0.8deg) scale(1.04); }
+  100% { transform: translateY(0) translateX(0) rotate(0deg) scale(1.03); }
+}
+@keyframes vnActDoubleHop {
+  0% { transform: translateY(4px) scale(1.03, 0.96); }
+  22% { transform: translateY(-18px) scale(0.98, 1.05) rotate(-1deg); }
+  44% { transform: translateY(3px) scale(1.04, 0.97); }
+  68% { transform: translateY(-15px) scale(0.99, 1.04) rotate(1deg); }
+  100% { transform: translateY(0) scale(1.03) rotate(0deg); }
+}
+@keyframes vnActSigh {
+  0% { transform: translateY(0) scale(1.02); }
+  35% { transform: translateY(-5px) scale(1.025); }
+  75% { transform: translateY(7px) scale(0.99) rotate(-0.6deg); }
+  100% { transform: translateY(0) scale(1.01) rotate(0deg); }
+}
+@keyframes vnActPoint {
+  0% { transform: translateX(-6px) scale(0.99); }
+  50% { transform: translateX(10px) translateY(-4px) rotate(1.8deg) scale(1.06); }
+  100% { transform: translateX(3px) translateY(0) rotate(0.6deg) scale(1.04); }
+}
+@keyframes vnActFlustered {
+  0% { transform: translateX(0) scale(0.98); }
+  20% { transform: translateX(-9px) translateY(3px) rotate(-2deg) scale(0.97); }
+  40% { transform: translateX(9px) translateY(2px) rotate(2deg) scale(0.975); }
+  62% { transform: translateX(-7px) translateY(3px) rotate(-1.5deg) scale(0.98); }
+  82% { transform: translateX(5px) translateY(1px) rotate(1deg) scale(0.99); }
+  100% { transform: translateX(0) translateY(0) rotate(0deg) scale(1); }
+}
+@keyframes vnActProudPuff {
+  0% { transform: translateY(4px) scale(0.99); }
+  45% { transform: translateY(-10px) scale(1.06) rotate(1deg); }
+  100% { transform: translateY(-2px) scale(1.04) rotate(0.4deg); }
+}
+@keyframes vnActSway {
+  0% { transform: translateY(0) rotate(0deg) scale(1.01); }
+  28% { transform: translateY(-4px) rotate(-2.2deg) scale(1.025); }
+  62% { transform: translateY(-4px) rotate(2.2deg) scale(1.03); }
+  100% { transform: translateY(0) rotate(0deg) scale(1.02); }
+}
+@keyframes vnActSpotlight {
+  0% { opacity: 0.7; transform: translateY(12px) scale(0.92); }
+  60% { opacity: 1; transform: translateY(-4px) scale(1.07); }
+  100% { opacity: 1; transform: translateY(0) scale(1.04); }
+}
 @keyframes vnActHappy {
   0% { opacity: 0.92; transform: translateY(8px) scale(0.99); }
   55% { opacity: 1; transform: translateY(-8px) scale(1.04); }
@@ -313,6 +529,42 @@ body {
   0% { opacity: 0.92; transform: translateX(-6px) scale(1); }
   60% { opacity: 1; transform: translateX(4px) rotate(1.1deg) scale(1.05); }
   100% { opacity: 1; transform: translateX(0) rotate(0.6deg) scale(1.04); }
+}
+@keyframes vnActExcited {
+  0% { opacity: 0.92; transform: translateY(6px) scale(1.01, 0.97); }
+  45% { opacity: 1; transform: translateY(-14px) rotate(1.2deg) scale(1.05); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1.04); }
+}
+@keyframes vnActCurious {
+  0% { opacity: 0.92; transform: translateY(4px) rotate(0deg) scale(1); }
+  55% { opacity: 1; transform: translateY(-3px) rotate(2.1deg) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) rotate(1.2deg) scale(1.025); }
+}
+@keyframes vnActProud {
+  0% { opacity: 0.92; transform: translateY(6px) scale(0.99); }
+  55% { opacity: 1; transform: translateY(-8px) scale(1.055); }
+  100% { opacity: 1; transform: translateY(-1px) scale(1.04); }
+}
+@keyframes vnActAmazed {
+  0% { opacity: 0.9; transform: translateY(6px) scale(0.97); }
+  42% { opacity: 1; transform: translateY(-12px) scale(1.06); }
+  100% { opacity: 1; transform: translateY(0) scale(1.04); }
+}
+@keyframes vnActRelieved {
+  0% { opacity: 0.94; transform: translateY(-4px) scale(1.02); }
+  60% { opacity: 1; transform: translateY(5px) scale(1); }
+  100% { opacity: 1; transform: translateY(0) scale(1.02); }
+}
+@keyframes vnActEncouraging {
+  0% { opacity: 0.94; transform: translateY(5px) scale(1); }
+  55% { opacity: 1; transform: translateY(-5px) rotate(0.8deg) scale(1.035); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1.025); }
+}
+@keyframes vnActCelebrate {
+  0% { opacity: 0.92; transform: translateY(6px) scale(1.02, 0.97); }
+  40% { opacity: 1; transform: translateY(-16px) rotate(-1.2deg) scale(1.055); }
+  75% { opacity: 1; transform: translateY(-2px) rotate(1deg) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1.035); }
 }
 @keyframes vnActIdle {
   from { opacity: 0.92; transform: translateY(6px) scale(1); }

@@ -53,6 +53,21 @@ const MarkdownPreview = memo(function MarkdownPreview({ html }: { html: string }
   );
 });
 
+function getClearCompanionPortrait(chapterId: number, isBoss: boolean): { src: string; alt: string } {
+  if (chapterId <= 2) {
+    return { src: assetPath('/assets/chars/luna-happy.webp'), alt: '축하하는 루나' };
+  }
+  if (chapterId <= 4) {
+    return { src: assetPath('/assets/chars/sera-default.webp'), alt: '축하하는 세라' };
+  }
+  if (chapterId === 5) {
+    return { src: assetPath('/assets/chars/kain-happy.webp'), alt: '축하하는 마스터 케인' };
+  }
+  return isBoss
+    ? { src: assetPath('/assets/chars/kain-confident.webp'), alt: '축하하는 마스터 케인' }
+    : { src: assetPath('/assets/chars/pico-happy.webp'), alt: '축하하는 피코' };
+}
+
 interface MissionWorkspaceProps {
   stage: StageScript;
   mission: MissionStep;
@@ -89,6 +104,7 @@ export function MissionWorkspace({
   const [internalHintsOpened, setInternalHintsOpened] = useState(0);
   const [fontSize, setFontSize] = useState(16);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [gradeAttempt, setGradeAttempt] = useState(0);
   const [gradeResult, setGradeResult] = useState<GradeResult | null>(null);
   const [clearModal, setClearModal] = useState<{
     stars: 1 | 2 | 3;
@@ -175,6 +191,7 @@ export function MissionWorkspace({
   const handleGrade = useCallback(async () => {
     if (isSubmitting || clearModal) return;
     setIsSubmitting(true);
+    setGradeAttempt((n) => n + 1);
     try {
       const result = gradeMarkdown(code, mission.rules, mission.lintRules ?? [], hintsOpened);
       setGradeResult(result);
@@ -524,10 +541,17 @@ export function MissionWorkspace({
         <div className="card-game shrink-0 border-rose-500/55 bg-rose-500/10 p-3 lg:max-h-28 lg:overflow-y-auto">
           <div className="flex items-end gap-3">
             <img
-              src={assetPath('/assets/chars/pico-thinking.webp')}
+              key={`pico-diag-${gradeAttempt}`}
+              src={assetPath(
+                gradeResult.score < 50
+                  ? '/assets/chars/pico-surprised.webp'
+                  : '/assets/chars/pico-thinking.webp'
+              )}
               alt="피코"
               decoding="async"
-              className="vn-sprite-mask hidden h-20 w-auto shrink-0 object-contain object-bottom sm:block lg:h-16"
+              className={`vn-sprite-mask vn-act ${
+                gradeResult.score < 50 ? 'vn-act-flustered vn-act-multi' : 'vn-act-ponder'
+              } hidden h-20 w-auto shrink-0 object-contain object-bottom sm:block lg:h-16`}
             />
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -574,30 +598,44 @@ export function MissionWorkspace({
       </div>
 
       {/* Clear Modal */}
-      {clearModal && (
-        <div
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setClearModal(null);
-          }}
-          className="modal-fade-in fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4"
-        >
+      {clearModal && (() => {
+        const companion = getClearCompanionPortrait(stage.chapterId, stage.isBoss);
+        return (
           <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="mission-clear-title"
-            className="modal-card-in card-game cyber-clip max-h-[92dvh] w-full max-w-md overflow-y-auto border-amber-300/55 bg-[#121A30] p-6 text-center text-white"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setClearModal(null);
+            }}
+            className="modal-fade-in fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4"
           >
-            <div className="cyber-clip-sm mx-auto mb-3 inline-block bg-amber-300 px-3 py-0.5 text-xs font-black text-slate-950">
-              검증 통과 · {clearModal.stars === 3 ? 'S등급' : clearModal.stars === 2 ? 'A등급' : 'B등급'}
-            </div>
-            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full border border-amber-300/60 bg-[#0B1020] shadow-lg">
-              {clearModal.leveledUp ? (
-                <Award className="h-9 w-9 text-amber-300" />
-              ) : (
-                <CheckCircle2 className="h-9 w-9 text-teal-400" />
-              )}
-            </div>
-            <h3 id="mission-clear-title" className="text-2xl font-black">문서 검증 통과</h3>
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="mission-clear-title"
+              className="modal-card-in card-game cyber-clip max-h-[92dvh] w-full max-w-md overflow-y-auto border-amber-300/55 bg-[#121A30] p-6 text-center text-white"
+            >
+              <div className="cyber-clip-sm mx-auto mb-2.5 inline-block bg-amber-300 px-3 py-0.5 text-xs font-black text-slate-950">
+                검증 통과 · {clearModal.stars === 3 ? 'S등급' : clearModal.stars === 2 ? 'A등급' : 'B등급'}
+              </div>
+              <div className="relative mx-auto mb-2.5 flex items-end justify-center">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-12 bottom-1 top-2 rounded-full bg-amber-300/18 blur-xl"
+                />
+                <img
+                  src={companion.src}
+                  alt={companion.alt}
+                  decoding="async"
+                  className="vn-sprite-mask vn-act vn-act-cheer vn-act-multi relative z-10 h-24 w-auto object-contain object-bottom"
+                />
+                <span className="relative z-20 -ml-3 mb-1 flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/70 bg-[#0B1020] shadow-lg">
+                  {clearModal.leveledUp ? (
+                    <Award className="h-4 w-4 text-amber-300" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4 text-teal-400" />
+                  )}
+                </span>
+              </div>
+              <h3 id="mission-clear-title" className="text-2xl font-black">문서 검증 통과</h3>
             <p className="mt-1 font-mono text-sm font-bold text-sky-300">
               +{clearModal.xpEarned} XP 획득
               {clearModal.leveledUp && ` · 길드 등급 Lv.${clearModal.newRankLevel} 승급`}
@@ -640,28 +678,29 @@ export function MissionWorkspace({
               </div>
             )}
 
-            <div className="flex flex-col gap-2.5 sm:flex-row">
-              <GameButton
-                variant="neutral"
-                size="md"
-                className="flex-1"
-                onClick={() => setClearModal(null)}
-              >
-                다시 다듬기
-              </GameButton>
-              <GameButton
-                variant="gold"
-                size="md"
-                className="flex-[1.5]"
-                onClick={() => onClearedNavigate(nextStageId)}
-              >
-                {nextStageId ? '다음 스테이지' : '수료증 발급'}
-                <ArrowRight className="h-5 w-5" />
-              </GameButton>
+              <div className="flex flex-col gap-2.5 sm:flex-row">
+                <GameButton
+                  variant="neutral"
+                  size="md"
+                  className="flex-1"
+                  onClick={() => setClearModal(null)}
+                >
+                  다시 다듬기
+                </GameButton>
+                <GameButton
+                  variant="gold"
+                  size="md"
+                  className="flex-[1.5]"
+                  onClick={() => onClearedNavigate(nextStageId)}
+                >
+                  {nextStageId ? '다음 스테이지' : '수료증 발급'}
+                  <ArrowRight className="h-5 w-5" />
+                </GameButton>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

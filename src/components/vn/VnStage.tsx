@@ -49,6 +49,8 @@ export function computeDualStageSlots(steps: StageStep[], currentStepIdx: number
 
     const exp: Expression = s.type === 'dialogue' ? s.expression ?? 'default' : 'default';
     const act: ActionType = s.type === 'dialogue' ? s.action ?? 'none' : 'none';
+    const lExp: Expression | undefined = s.type === 'dialogue' ? s.listenerExpression : undefined;
+    const lAct: ActionType = s.type === 'dialogue' ? s.listenerAction ?? 'none' : 'none';
 
     if (s.cast) {
       const prevLeft: CastSlotState | null = left;
@@ -59,10 +61,8 @@ export function computeDualStageSlots(steps: StageStep[], currentStepIdx: number
           charId: s.cast.left,
           expression: isSpeaking
             ? exp
-            : prevLeft?.charId === s.cast.left
-              ? prevLeft.expression
-              : 'default',
-          action: isSpeaking ? act : 'none',
+            : lExp ?? (prevLeft?.charId === s.cast.left ? prevLeft.expression : 'default'),
+          action: isSpeaking ? act : lAct,
           lastSpokenStep: isSpeaking ? i : prevLeft?.lastSpokenStep ?? i,
         };
       } else {
@@ -74,10 +74,8 @@ export function computeDualStageSlots(steps: StageStep[], currentStepIdx: number
           charId: s.cast.right,
           expression: isSpeaking
             ? exp
-            : prevRight?.charId === s.cast.right
-              ? prevRight.expression
-              : 'default',
-          action: isSpeaking ? act : 'none',
+            : lExp ?? (prevRight?.charId === s.cast.right ? prevRight.expression : 'default'),
+          action: isSpeaking ? act : lAct,
           lastSpokenStep: isSpeaking ? i : prevRight?.lastSpokenStep ?? i,
         };
       } else {
@@ -91,27 +89,42 @@ export function computeDualStageSlots(steps: StageStep[], currentStepIdx: number
 
     if (s.speaker === 'narrator') continue;
 
+    let speakingSlot: 'left' | 'right' = 'left';
     if (left && left.charId === s.speaker) {
       left = { charId: s.speaker, expression: exp, action: act, lastSpokenStep: i };
+      speakingSlot = 'left';
     } else if (right && right.charId === s.speaker) {
       right = { charId: s.speaker, expression: exp, action: act, lastSpokenStep: i };
+      speakingSlot = 'right';
     } else if (!left && !right) {
       if (act === 'enter-right') {
         right = { charId: s.speaker, expression: exp, action: act, lastSpokenStep: i };
+        speakingSlot = 'right';
       } else {
         left = { charId: s.speaker, expression: exp, action: act, lastSpokenStep: i };
+        speakingSlot = 'left';
       }
     } else if (!left) {
       left = { charId: s.speaker, expression: exp, action: act, lastSpokenStep: i };
+      speakingSlot = 'left';
     } else if (!right) {
       right = { charId: s.speaker, expression: exp, action: act, lastSpokenStep: i };
+      speakingSlot = 'right';
     } else {
       // Replace whichever slot was NOT the immediately preceding speaker
       if (lastSpeaker === left.charId) {
         right = { charId: s.speaker, expression: exp, action: act, lastSpokenStep: i };
+        speakingSlot = 'right';
       } else {
         left = { charId: s.speaker, expression: exp, action: act, lastSpokenStep: i };
+        speakingSlot = 'left';
       }
+    }
+
+    if (speakingSlot === 'left' && right) {
+      right = { ...right, expression: lExp ?? right.expression, action: lAct };
+    } else if (speakingSlot === 'right' && left) {
+      left = { ...left, expression: lExp ?? left.expression, action: lAct };
     }
 
     lastSpeaker = s.speaker;
@@ -132,6 +145,7 @@ interface DialogueConsoleProps {
   isChoiceSelected: boolean;
   choiceCorrect?: boolean;
   showLog: boolean;
+  onTypingChange?: (typing: boolean) => void;
   onAdvanceStep: () => void;
   onBack?: () => void;
 }
@@ -148,6 +162,7 @@ const DialogueConsole = memo(function DialogueConsole({
   isChoiceSelected,
   choiceCorrect,
   showLog,
+  onTypingChange,
   onAdvanceStep,
   onBack,
 }: DialogueConsoleProps) {
@@ -187,6 +202,11 @@ const DialogueConsole = memo(function DialogueConsole({
 
   const isTyping = typedLen < rawText.length;
   const visibleSlice = isTyping ? rawText.slice(0, typedLen) : rawText;
+
+  useEffect(() => {
+    onTypingChange?.(isTyping);
+    return () => onTypingChange?.(false);
+  }, [isTyping, onTypingChange]);
 
   const handleNext = useCallback(() => {
     if (isTyping) {
@@ -329,12 +349,16 @@ export function VnStage({
     label: string;
     reactionText: string;
     reactionExpression: Expression;
+    reactionAction?: ActionType;
+    listenerExpression?: Expression;
+    listenerAction?: ActionType;
     isCorrect: boolean;
   } | null>(null);
   const [answeredChoices, setAnsweredChoices] = useState<
     Record<number, { label: string; reactionText: string }>
   >({});
   const [showLog, setShowLog] = useState(false);
+  const [isDialogueTyping, setIsDialogueTyping] = useState(false);
 
   const selectedChoice =
     choiceSelection && choiceSelection.stepIdx === currentStepIdx ? choiceSelection : null;
@@ -401,6 +425,9 @@ export function VnStage({
         label: opt.label,
         reactionText: opt.reactionText,
         reactionExpression: opt.reactionExpression,
+        reactionAction: opt.reactionAction,
+        listenerExpression: opt.listenerExpression,
+        listenerAction: opt.listenerAction,
         isCorrect: opt.isCorrect,
       });
       setAnsweredChoices((prev) => ({
@@ -445,10 +472,34 @@ export function VnStage({
       if (next.type === 'dialogue') {
         const u = getCharacterPortrait(next.speaker, next.expression ?? 'default');
         if (u) urls.add(u);
+        if (next.listenerExpression && next.cast) {
+          const partner =
+            next.cast.left && next.cast.left !== next.speaker
+              ? next.cast.left
+              : next.cast.right && next.cast.right !== next.speaker
+                ? next.cast.right
+                : undefined;
+          if (partner) {
+            const lu = getCharacterPortrait(partner, next.listenerExpression);
+            if (lu) urls.add(lu);
+          }
+        }
       } else if (next.type === 'choice') {
         for (const opt of next.options) {
           const u = getCharacterPortrait(next.speaker, opt.reactionExpression);
           if (u) urls.add(u);
+          if (opt.listenerExpression && next.cast) {
+            const partner =
+              next.cast.left && next.cast.left !== next.speaker
+                ? next.cast.left
+                : next.cast.right && next.cast.right !== next.speaker
+                  ? next.cast.right
+                  : undefined;
+            if (partner) {
+              const lu = getCharacterPortrait(partner, opt.listenerExpression);
+              if (lu) urls.add(lu);
+            }
+          }
         }
       }
     }
@@ -482,10 +533,9 @@ export function VnStage({
   const showChoiceOverlay = step.type === 'choice' && !selectedChoice;
   const beatKey = `${currentStepIdx}-${selectedChoice?.label ?? ''}`;
   const reactionAction: ActionType | undefined = selectedChoice
-    ? selectedChoice.isCorrect
-      ? 'cheer'
-      : 'nod'
+    ? selectedChoice.reactionAction ?? (selectedChoice.isCorrect ? 'cheer' : 'nod')
     : undefined;
+  const activeTyping = isDialogueTyping && !showChoiceOverlay && speakerId !== 'narrator';
 
   return (
     <div className="cyber-clip relative flex min-h-[74dvh] w-full flex-col justify-between overflow-hidden border border-amber-300/35 bg-[#0B1020] shadow-[0_20px_50px_rgba(2,6,23,0.65)] lg:min-h-0 lg:flex-1">
@@ -551,12 +601,19 @@ export function VnStage({
                 key={`left-${left.charId}`}
                 speakerId={left.charId}
                 name={CHARACTERS[left.charId].name}
-                expression={left.charId === speakerId ? expression : left.expression}
+                expression={
+                  left.charId === speakerId
+                    ? expression
+                    : selectedChoice?.listenerExpression ?? left.expression
+                }
                 action={
-                  left.charId === speakerId ? (reactionAction ?? left.action) : 'none'
+                  left.charId === speakerId
+                    ? reactionAction ?? left.action
+                    : selectedChoice?.listenerAction ?? left.action
                 }
                 beatKey={beatKey}
                 dimmed={speakerId === 'narrator' || (isDualCast && left.charId !== speakerId)}
+                isSpeaking={activeTyping && left.charId === speakerId}
                 className={
                   isDualCast
                     ? left.charId === speakerId
@@ -575,12 +632,19 @@ export function VnStage({
                 key={`right-${right.charId}`}
                 speakerId={right.charId}
                 name={CHARACTERS[right.charId].name}
-                expression={right.charId === speakerId ? expression : right.expression}
+                expression={
+                  right.charId === speakerId
+                    ? expression
+                    : selectedChoice?.listenerExpression ?? right.expression
+                }
                 action={
-                  right.charId === speakerId ? (reactionAction ?? right.action) : 'none'
+                  right.charId === speakerId
+                    ? reactionAction ?? right.action
+                    : selectedChoice?.listenerAction ?? right.action
                 }
                 beatKey={beatKey}
                 dimmed={speakerId === 'narrator' || (isDualCast && right.charId !== speakerId)}
+                isSpeaking={activeTyping && right.charId === speakerId}
                 className={
                   isDualCast
                     ? right.charId === speakerId
@@ -647,6 +711,7 @@ export function VnStage({
             isChoiceSelected={Boolean(selectedChoice)}
             choiceCorrect={selectedChoice?.isCorrect}
             showLog={showLog}
+            onTypingChange={setIsDialogueTyping}
             onAdvanceStep={handleAdvanceStep}
             onBack={onBack ? handleBack : undefined}
           />

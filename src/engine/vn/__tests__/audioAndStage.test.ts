@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BGM_TRACK_TITLES, getTrackForStage, type BgmTrack } from '@/engine/vn/soundManager';
 import {
+  ALL_ACTIONS,
   CHARACTERS,
   EXPRESSION_META,
   getCharacterPortrait,
@@ -14,20 +15,7 @@ import { ALL_STAGES, CHAPTERS, getNextStageId, getStageById } from '@/engine/cur
 import { computeDualStageSlots } from '@/components/vn/VnStage';
 
 const VALID_EXPRESSIONS = new Set<Expression>(Object.keys(EXPRESSION_META) as Expression[]);
-const VALID_ACTIONS = new Set<ActionType>([
-  'none',
-  'enter-left',
-  'enter-right',
-  'nod',
-  'jump',
-  'shake',
-  'lean-in',
-  'step-back',
-  'wave',
-  'cheer',
-  'ponder',
-  'present',
-]);
+const VALID_ACTIONS = new Set<ActionType>(ALL_ACTIONS);
 
 describe('8-Track Music Mapping & Stage Choreography', () => {
   it('defines 8 unique BGM tracks and maps every chapter 0..6 + boss properly', () => {
@@ -42,7 +30,9 @@ describe('8-Track Music Mapping & Stage Choreography', () => {
     }
   });
 
-  it('validates all 31 curriculum stages have valid expressions, actions, and Ch.0->Ch.6 progression', () => {
+  it('validates all 31 curriculum stages have valid expressions, actions, and listener reactions', () => {
+    expect(VALID_EXPRESSIONS.size).toBe(14);
+    expect(VALID_ACTIONS.size).toBe(21);
     expect(CHAPTERS[0]?.chapterId).toBe(0);
     expect(ALL_STAGES.length).toBe(31);
     expect(getNextStageId('0-3')).toBe('1-1');
@@ -50,6 +40,7 @@ describe('8-Track Music Mapping & Stage Choreography', () => {
     expect(getNextStageId('5-5')).toBe('6-1');
 
     let actionCount = 0;
+    let listenerReactionCount = 0;
 
     for (const stage of ALL_STAGES) {
       for (const step of stage.steps) {
@@ -61,18 +52,51 @@ describe('8-Track Music Mapping & Stage Choreography', () => {
             expect(VALID_ACTIONS.has(step.action)).toBe(true);
             actionCount++;
           }
+          if (step.listenerExpression) {
+            expect(VALID_EXPRESSIONS.has(step.listenerExpression)).toBe(true);
+          }
+          if (step.listenerAction) {
+            expect(VALID_ACTIONS.has(step.listenerAction)).toBe(true);
+            if (step.listenerAction !== 'none') listenerReactionCount++;
+          }
+        } else if (step.type === 'choice') {
+          for (const opt of step.options) {
+            expect(VALID_EXPRESSIONS.has(opt.reactionExpression)).toBe(true);
+            if (opt.reactionAction) {
+              expect(VALID_ACTIONS.has(opt.reactionAction)).toBe(true);
+              actionCount++;
+            }
+            if (opt.listenerExpression) {
+              expect(VALID_EXPRESSIONS.has(opt.listenerExpression)).toBe(true);
+            }
+            if (opt.listenerAction) {
+              expect(VALID_ACTIONS.has(opt.listenerAction)).toBe(true);
+              if (opt.listenerAction !== 'none') listenerReactionCount++;
+            }
+          }
         }
       }
     }
 
-    expect(actionCount).toBeGreaterThanOrEqual(28);
+    expect(actionCount).toBeGreaterThanOrEqual(55);
+    expect(listenerReactionCount).toBeGreaterThanOrEqual(25);
   });
 
-  it('computes dual-cast slots cleanly when explicit cast is provided', () => {
+  it('computes dual-cast slots cleanly and applies listener reactions with next-step reset', () => {
     const st01 = getStageById('0-1')!;
-    const slots = computeDualStageSlots(st01.steps, 0);
-    expect(slots.left?.charId).toBe('luna');
-    expect(slots.right?.charId).toBe('pico');
+    const slots0 = computeDualStageSlots(st01.steps, 0);
+    expect(slots0.left?.charId).toBe('luna');
+    expect(slots0.left?.action).toBe('bow');
+    expect(slots0.right?.charId).toBe('pico');
+    expect(slots0.right?.expression).toBe('excited');
+    expect(slots0.right?.action).toBe('wave');
+
+    // Choice step (index 3) resets non-speaking listener action back to 'none'
+    const slotsChoice = computeDualStageSlots(st01.steps, 3);
+    expect(slotsChoice.left?.charId).toBe('luna');
+    expect(slotsChoice.right?.charId).toBe('pico');
+    expect(slotsChoice.right?.action).toBe('none');
+    expect(slotsChoice.right?.expression).toBe('curious');
   });
 
   it('maps every character expression to an existing .webp file and removes fierce sera-happy', () => {
