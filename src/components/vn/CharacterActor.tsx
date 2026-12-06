@@ -1,0 +1,118 @@
+'use client';
+
+import { memo } from 'react';
+import {
+  EXPRESSION_META,
+  getCharacterPortrait,
+  type ActionType,
+  type CharacterId,
+  type Expression,
+} from '@/engine/vn/types';
+
+interface CharacterActorProps {
+  speakerId: CharacterId;
+  name: string;
+  expression: Expression;
+  action?: ActionType;
+  dimmed?: boolean;
+  className?: string;
+}
+
+const MULTI_STEP = new Set(['nod', 'jump', 'shake', 'surprised']);
+
+/** Maps an action (or, when idle, the expression) to a pure-CSS keyframe class. */
+function getActionClass(action: ActionType, expression: Expression): string {
+  let name: string;
+  switch (action) {
+    case 'enter-left':
+    case 'enter-right':
+    case 'nod':
+    case 'jump':
+    case 'shake':
+    case 'lean-in':
+    case 'step-back':
+      name = action;
+      break;
+    default:
+      if (expression === 'happy' || expression === 'celebrate') name = 'happy';
+      else if (
+        expression === 'surprised' ||
+        expression === 'thinking' ||
+        expression === 'serious' ||
+        expression === 'confident'
+      )
+        name = expression;
+      else name = 'idle';
+  }
+  return `vn-act vn-act-${name}${MULTI_STEP.has(name) ? ' vn-act-multi' : ''}`;
+}
+
+function getImageToneClass(expression: Expression): string {
+  switch (expression) {
+    case 'serious':
+      return 'contrast-105 saturate-90';
+    case 'happy':
+    case 'celebrate':
+      return 'brightness-105 saturate-110';
+    case 'thinking':
+      return 'brightness-95 saturate-95';
+    default:
+      return '';
+  }
+}
+
+export const CharacterActor = memo(function CharacterActor({
+  speakerId,
+  name,
+  expression,
+  action = 'none',
+  dimmed = false,
+  className = '',
+}: CharacterActorProps) {
+  const src = getCharacterPortrait(speakerId, expression);
+  if (!src) return null;
+
+  const meta = EXPRESSION_META[expression];
+
+  return (
+    <div
+      data-dimmed={dimmed ? 'true' : 'false'}
+      className={`vn-actor-shell relative flex min-w-0 items-end justify-center ${dimmed ? 'z-10' : 'z-20'}`}
+    >
+      {/* Re-keyed on action/expression so the CSS keyframe replays on each beat */}
+      <div
+        key={dimmed ? 'dim' : `${action}-${expression}`}
+        className={`relative flex min-w-0 items-end justify-center ${dimmed ? '' : getActionClass(action, expression)}`}
+      >
+        {!dimmed && (
+          <>
+            {/* Pre-feathered Rim-Light Radial Aura (no expensive CSS blur filter) */}
+            <div
+              aria-hidden="true"
+              style={{
+                background: `radial-gradient(ellipse at 50% 45%, ${meta.glowColor} 0%, transparent 68%)`,
+              }}
+              className="pointer-events-none absolute -inset-x-6 bottom-6 top-4 opacity-85 transition-opacity duration-200"
+            />
+            {/* Lightweight static floor grounding shadow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-1 h-6 w-3/4 rounded-full bg-black/45"
+            />
+          </>
+        )}
+
+        <img
+          src={src}
+          alt={dimmed ? '' : name}
+          aria-hidden={dimmed ? true : undefined}
+          decoding="async"
+          draggable={false}
+          className={`vn-sprite-mask pointer-events-none relative z-10 select-none object-contain object-bottom transition-[filter] duration-200 ${
+            dimmed ? 'brightness-75 saturate-75' : getImageToneClass(expression)
+          } ${className}`}
+        />
+      </div>
+    </div>
+  );
+});

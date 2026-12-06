@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /pinSummaries/{pinHash} {
+      // Single-doc lookup by hashed PIN (never allow listing all PIN summaries)
+      allow get: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.keys().hasOnly([
+                      'uid', 'nickname', 'avatarId', 'rankLevel', 'lastStageId', 'updatedAt'
+                    ]);
+      allow update: if request.auth != null
+                    && resource.data.uid == request.auth.uid
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.keys().hasOnly([
+                      'uid', 'nickname', 'avatarId', 'rankLevel', 'lastStageId', 'updatedAt'
+                    ]);
+    }
+
+    match /learners/{learnerId} {
+      allow read: if request.auth != null && request.auth.uid == learnerId;
+      allow create: if request.auth != null
+                    && request.auth.uid == learnerId
+                    && request.resource.data.xp is int
+                    && request.resource.data.xp >= 0;
+      allow update: if request.auth != null
+                    && request.auth.uid == learnerId
+                    && request.resource.data.keys().hasOnly([
+                      'nickname', 'avatarId', 'guideMode', 'theme',
+                      'xp', 'rankLevel', 'streakDays', 'lastActiveDate',
+                      'lastStageId', 'unlockedChapters', 'createdAt', 'updatedAt'
+                    ])
+                    && request.resource.data.xp is int
+                    && request.resource.data.xp >= 0;
+
+      match /progress/{stageId} {
+        allow read, write: if request.auth != null && request.auth.uid == learnerId;
+      }
+
+      match /mistakes/{mistakeId} {
+        allow read, write: if request.auth != null && request.auth.uid == learnerId;
+      }
+
+      match /drafts/{stageId} {
+        allow read, write: if request.auth != null && request.auth.uid == learnerId;
+      }
+    }
+  }
+}
