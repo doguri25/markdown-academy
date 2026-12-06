@@ -151,25 +151,25 @@ export function PlayStageClient({
   const guideMode = profile.guideMode ?? 'friendly';
 
   return (
-    <div className="min-h-screen overflow-x-clip pb-12">
+    <div className="flex min-h-[100dvh] flex-col overflow-x-clip pb-10 lg:h-[100dvh] lg:overflow-hidden lg:pb-0">
       <TopHud />
 
-      <main className="mx-auto min-w-0 max-w-6xl space-y-4 px-3 pt-4 md:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <main className="mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-3 px-3 pt-3 md:px-6 lg:min-h-0 lg:gap-2 lg:overflow-hidden lg:py-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
           <Link
             href="/map"
             onClick={() => soundManager.playSfx('click')}
-            className="cyber-clip-sm inline-flex items-center gap-1.5 border border-slate-300 bg-[var(--bg-card)] px-3.5 py-2 text-sm font-bold text-[var(--text-main)] hover:border-amber-400 dark:border-amber-300/35"
+            className="cyber-clip-sm inline-flex items-center gap-1.5 border border-slate-300 bg-[var(--bg-card)] px-3 py-1.5 text-xs font-bold text-[var(--text-main)] hover:border-amber-400 dark:border-amber-300/35 sm:text-sm"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>연대기 맵</span>
           </Link>
 
-          <div className="text-center">
+          <div className="flex flex-col items-center text-center lg:flex-row lg:gap-2.5">
             <span className="font-mono text-xs font-black text-indigo-600 dark:text-amber-300">
               {stage.chapterId === 0 ? `PROLOGUE ${stage.stageId}` : `STAGE ${stage.stageId}`}
             </span>
-            <h1 className="text-base font-black md:text-lg">{stage.title}</h1>
+            <h1 className="text-sm font-black sm:text-base md:text-lg">{stage.title}</h1>
           </div>
 
           {currentStep?.type === 'mission' ? (
@@ -179,7 +179,7 @@ export function PlayStageClient({
                 soundManager.playSfx('click');
                 setStepIdx(0);
               }}
-              className="cyber-clip-sm inline-flex items-center gap-1.5 border border-slate-300 bg-[var(--bg-card)] px-3.5 py-2 text-sm font-bold text-[var(--text-main)] hover:border-sky-300 dark:border-sky-300/35"
+              className="cyber-clip-sm inline-flex items-center gap-1.5 border border-slate-300 bg-[var(--bg-card)] px-3 py-1.5 text-xs font-bold text-[var(--text-main)] hover:border-sky-300 dark:border-sky-300/35 sm:text-sm"
             >
               <BookOpen className="h-4 w-4 text-sky-600 dark:text-sky-300" />
               <span>스토리 다시보기</span>

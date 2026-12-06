@@ -233,28 +233,28 @@ export function PinKeypad() {
 
   return (
     <div className="relative w-full max-w-md">
-      <div className="card-game cyber-clip relative border-amber-300/40 bg-[#121A30]/96 p-6 md:p-7 text-slate-100">
+      <div className="card-game cyber-clip relative border-amber-300/40 bg-[#121A30]/96 p-5 text-slate-100 md:p-5">
         <div className="pointer-events-none absolute left-0 top-0 h-1 w-28 bg-amber-300" />
 
-        <div className="mb-4 text-center">
-          <div className="cyber-clip-sm mx-auto mb-2 inline-flex items-center gap-1.5 border border-sky-300/40 bg-[#0B1020] px-3.5 py-1 text-xs font-bold text-sky-200">
+        <div className="mb-3 text-center">
+          <div className="cyber-clip-sm mx-auto mb-1.5 inline-flex items-center gap-1.5 border border-sky-300/40 bg-[#0B1020] px-3 py-0.5 text-xs font-bold text-sky-200">
             <KeyRound className="h-3.5 w-3.5 text-amber-300" />
             <span>개인정보 없이 4자리 PIN으로 기기 연동</span>
           </div>
-          <h2 className="text-2xl font-black tracking-tight text-white">서기관 금고 4자리 PIN</h2>
-          <p className="mt-1 text-sm font-medium text-slate-300">
+          <h2 className="text-xl font-black tracking-tight text-white">서기관 금고 4자리 PIN</h2>
+          <p className="mt-0.5 text-xs font-medium text-slate-300 sm:text-sm">
             기존 번호는 바로 이어지고, 새 번호는 즉시 등록됩니다.
           </p>
         </div>
 
         {/* 4-Digit Slot Display */}
-        <div className="mb-5 flex justify-center gap-3">
+        <div className="mb-3.5 flex justify-center gap-2.5">
           {[0, 1, 2, 3].map((idx) => {
             const char = pin[idx];
             return (
               <div
                 key={`${idx}-${char ?? ''}`}
-                className={`${char ? 'pin-slot-pop ' : ''}cyber-clip-sm flex h-16 w-14 sm:w-16 items-center justify-center border font-mono text-3xl font-black transition ${
+                className={`${char ? 'pin-slot-pop ' : ''}cyber-clip-sm flex h-13 w-13 items-center justify-center border font-mono text-2xl font-black transition sm:h-14 sm:w-14 ${
                   char
                     ? 'border-amber-300 bg-amber-300/15 text-amber-200 shadow-[0_0_16px_rgba(232,197,107,0.28)]'
                     : 'border-slate-700 bg-[#0B1020] text-slate-500'
@@ -269,21 +269,21 @@ export function PinKeypad() {
         {errorMsg && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-rose-400/60 bg-rose-500/15 px-3 py-2 text-center text-sm font-bold text-rose-200"
+            className="mb-3 rounded-lg border border-rose-400/60 bg-rose-500/15 px-3 py-1.5 text-center text-xs font-bold text-rose-200 sm:text-sm"
           >
             {errorMsg}
           </div>
         )}
 
         {/* Musical Tactical Keypad */}
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-3 gap-2">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
             <button
               key={digit}
               type="button"
               disabled={loading}
               onClick={() => handleDigit(digit)}
-              className="btn-game h-15 sm:h-16 border-slate-600 bg-[#192442] font-mono text-2xl font-black text-white hover:border-amber-300/75 hover:bg-[#223057]"
+              className="btn-game h-12 sm:h-13 border-slate-600 bg-[#192442] font-mono text-2xl font-black text-white hover:border-amber-300/75 hover:bg-[#223057]"
             >
               {digit}
             </button>
@@ -297,7 +297,7 @@ export function PinKeypad() {
               setPin('');
               setErrorMsg(null);
             }}
-            className="btn-game h-15 sm:h-16 border-amber-300/45 bg-amber-400/15 text-sm font-black text-amber-200 hover:bg-amber-400/25"
+            className="btn-game h-12 sm:h-13 border-amber-300/45 bg-amber-400/15 text-sm font-black text-amber-200 hover:bg-amber-400/25"
           >
             초기화
           </button>
@@ -306,7 +306,7 @@ export function PinKeypad() {
             type="button"
             disabled={loading}
             onClick={() => handleDigit('0')}
-            className="btn-game h-15 sm:h-16 border-slate-600 bg-[#192442] font-mono text-2xl font-black text-white hover:border-amber-300/75 hover:bg-[#223057]"
+            className="btn-game h-12 sm:h-13 border-slate-600 bg-[#192442] font-mono text-2xl font-black text-white hover:border-amber-300/75 hover:bg-[#223057]"
           >
             0
           </button>
@@ -316,7 +316,7 @@ export function PinKeypad() {
             disabled={loading || pin.length === 0}
             onClick={handleBackspace}
             aria-label="지우기"
-            className="btn-game h-15 sm:h-16 border-rose-400/45 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25"
+            className="btn-game h-12 sm:h-13 border-rose-400/45 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25"
           >
             <Delete className="h-6 w-6" />
           </button>

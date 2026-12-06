@@ -159,7 +159,7 @@ export function MarkdownEditor({
   return (
     <div
       ref={hostRef}
-      className="h-full min-h-[260px] w-full overflow-auto rounded-2xl border-2 border-indigo-950/20 bg-[var(--bg-canvas)]"
+      className="h-full min-h-[240px] w-full overflow-auto rounded-2xl border-2 border-indigo-950/20 bg-[var(--bg-canvas)] lg:min-h-0"
     />
   );
 }

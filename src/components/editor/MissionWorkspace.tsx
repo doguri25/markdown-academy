@@ -47,7 +47,7 @@ type RewardStep = Extract<StageStep, { type: 'reward' }>;
 const MarkdownPreview = memo(function MarkdownPreview({ html }: { html: string }) {
   return (
     <div
-      className="md-prose min-h-[300px] flex-1 overflow-auto rounded-lg bg-[var(--bg-canvas)] p-4"
+      className="md-prose min-h-[240px] flex-1 overflow-auto rounded-lg bg-[var(--bg-canvas)] p-4 lg:min-h-0"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
@@ -278,25 +278,25 @@ export function MissionWorkspace({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:gap-2 lg:overflow-hidden">
       <CelebrationOverlay active={Boolean(clearModal)} />
 
       {/* Mission Header */}
-      <div className="card-game cyber-clip relative p-4 md:p-5">
+      <div className="card-game cyber-clip relative shrink-0 p-3.5 lg:px-4 lg:py-2.5">
         <div className="pointer-events-none absolute left-0 top-0 h-1 w-24 bg-amber-300" />
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <span
-                className={`cyber-clip-sm px-3 py-1 font-mono text-xs font-black ${
+                className={`cyber-clip-sm px-2.5 py-0.5 font-mono text-xs font-black ${
                   stage.isBoss ? 'bg-rose-600 text-white' : 'bg-amber-300 text-slate-950'
                 }`}
               >
                 {stage.isBoss ? '길드 심사' : `STAGE ${stage.stageId}`}
               </span>
-              <h2 className="text-lg md:text-2xl font-black tracking-tight">{mission.title}</h2>
+              <h2 className="text-base font-black tracking-tight md:text-xl">{mission.title}</h2>
             </div>
-            <p className="mt-2 text-sm md:text-base font-medium leading-relaxed text-[var(--text-sub)]">
+            <p className="mt-1 text-xs font-medium leading-relaxed text-[var(--text-sub)] md:text-sm">
               {renderInlineMarkdownText(mission.instruction)}
             </p>
           </div>
@@ -311,10 +311,10 @@ export function MissionWorkspace({
                 setShowTargetPreview(next);
                 if (next) setMobileTab('preview');
               }}
-              className={`cyber-clip-sm inline-flex min-h-[42px] items-center gap-1.5 border px-3 py-1.5 text-xs md:text-sm font-bold transition ${
+              className={`cyber-clip-sm inline-flex min-h-[38px] items-center gap-1.5 border px-3 py-1 text-xs font-bold transition md:text-sm ${
                 showTargetPreview
                   ? 'border-sky-300 bg-sky-400 text-slate-950'
-                  : 'border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100'
+                  : 'border-slate-300 bg-slate-100 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100'
               }`}
             >
               <Eye className="h-4 w-4" />
@@ -325,7 +325,7 @@ export function MissionWorkspace({
               type="button"
               onClick={handleOpenHint}
               disabled={hintsOpened >= mission.hints.length}
-              className="cyber-clip-sm inline-flex min-h-[42px] items-center gap-1.5 border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs md:text-sm font-bold text-slate-900 dark:text-slate-100 disabled:opacity-45"
+              className="cyber-clip-sm inline-flex min-h-[38px] items-center gap-1.5 border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-900 disabled:opacity-45 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 md:text-sm"
             >
               <HelpCircle className="h-4 w-4 text-amber-600 dark:text-amber-300" />
               <span>
@@ -336,7 +336,7 @@ export function MissionWorkspace({
             <button
               type="button"
               onClick={handleReset}
-              className="cyber-clip-sm inline-flex min-h-[42px] items-center gap-1 border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-900 dark:text-slate-100"
+              className="cyber-clip-sm inline-flex min-h-[38px] items-center gap-1 border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
               title="초기 초안으로 되돌리기"
             >
               <RotateCcw className="h-4 w-4" />
@@ -347,7 +347,7 @@ export function MissionWorkspace({
 
         {/* Progressive Hints */}
         {hintsOpened > 0 && (
-          <div className="mt-3 space-y-2 rounded-lg border border-amber-400/45 bg-amber-400/10 p-3.5">
+          <div className="mt-2.5 space-y-1.5 rounded-lg border border-amber-400/45 bg-amber-400/10 p-3 lg:max-h-24 lg:overflow-y-auto">
             {mission.hints.slice(0, hintsOpened).map((hint, i) => (
               <div key={i} className="flex items-start gap-2 text-sm font-medium">
                 <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
@@ -369,7 +369,7 @@ export function MissionWorkspace({
       {liveTotal > 0 && (
         <div
           aria-live="polite"
-          className="card-game flex flex-wrap items-center gap-2 px-3.5 py-2.5"
+          className="card-game flex shrink-0 flex-wrap items-center gap-2 px-3 py-1.5"
         >
           <span
             className={`cyber-clip-sm inline-flex shrink-0 items-center gap-1.5 px-2.5 py-1 font-mono text-xs font-black ${
@@ -451,9 +451,9 @@ export function MissionWorkspace({
       </div>
 
       {/* Split Workspace */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:min-h-0 lg:flex-1 lg:grid-cols-2">
         <div
-          className={`card-game min-w-0 flex-col gap-3 overflow-hidden p-4 ${
+          className={`card-game min-w-0 flex-col gap-2 overflow-hidden p-3.5 lg:h-full lg:min-h-0 lg:p-3 ${
             mobileTab === 'preview' ? 'hidden lg:flex' : 'flex'
           }`}
         >
@@ -489,7 +489,7 @@ export function MissionWorkspace({
             highlightedKeys={mission.allowedToolbarKeys}
           />
 
-          <div className="min-h-[280px] flex-1">
+          <div className="min-h-[240px] flex-1 lg:min-h-0 lg:overflow-hidden">
             <MarkdownEditor
               value={code}
               onChange={handleCodeChange}
@@ -502,11 +502,11 @@ export function MissionWorkspace({
 
         {/* Live Preview */}
         <div
-          className={`card-game min-w-0 flex-col overflow-hidden p-4 ${
+          className={`card-game min-w-0 flex-col overflow-hidden p-3.5 lg:h-full lg:min-h-0 lg:p-3 ${
             mobileTab === 'edit' ? 'hidden lg:flex' : 'flex'
           }`}
         >
-          <div className="mb-3 flex items-center justify-between border-b border-amber-500/20 pb-2">
+          <div className="mb-2 flex shrink-0 items-center justify-between border-b border-amber-500/20 pb-1.5">
             <span className="flex items-center gap-1.5 text-sm font-black text-teal-700 dark:text-teal-300">
               <Eye className="h-4 w-4" />
               <span>{showTargetPreview ? '목표 예시 미리보기' : '실시간 결과'}</span>
@@ -521,13 +521,13 @@ export function MissionWorkspace({
 
       {/* Borderless Pico Diagnostic Report */}
       {gradeResult && !gradeResult.passed && (
-        <div className="card-game border-rose-500/55 bg-rose-500/10 p-4">
-          <div className="flex items-end gap-4">
+        <div className="card-game shrink-0 border-rose-500/55 bg-rose-500/10 p-3 lg:max-h-28 lg:overflow-y-auto">
+          <div className="flex items-end gap-3">
             <img
               src={assetPath('/assets/chars/pico-default.webp')}
               alt="피코"
               decoding="async"
-              className="vn-sprite-mask hidden sm:block h-24 w-auto shrink-0 object-contain object-bottom"
+              className="vn-sprite-mask hidden h-20 w-auto shrink-0 object-contain object-bottom sm:block lg:h-16"
             />
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -549,26 +549,26 @@ export function MissionWorkspace({
       )}
 
       {gradeResult && gradeResult.passed && gradeResult.lintWarnings.length > 0 && !clearModal && (
-        <div className="rounded-lg border border-amber-400/50 bg-amber-400/10 p-3 text-sm font-bold text-amber-900 dark:text-amber-200">
+        <div className="shrink-0 rounded-lg border border-amber-400/50 bg-amber-400/10 p-2.5 text-xs font-bold text-amber-900 dark:text-amber-200 sm:text-sm">
           <AlertTriangle className="mr-1.5 inline h-4 w-4" />
           품질 린팅 권고: {gradeResult.lintWarnings[0]?.message}
         </div>
       )}
 
       {/* Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="text-xs font-semibold text-[var(--text-sub)]">
           단축키 <kbd className="rounded border px-1.5 py-0.5 font-mono">Ctrl/Cmd + Enter</kbd> 로
           즉시 검증할 수 있습니다.
         </div>
         <GameButton
           variant="gold"
-          size="xl"
+          size="lg"
           disabled={isSubmitting}
           onClick={() => void handleGrade()}
-          className="w-full sm:w-auto min-w-[240px]"
+          className="w-full min-w-[240px] sm:w-auto"
         >
-          <ShieldCheck className="h-6 w-6" />
+          <ShieldCheck className="h-5 w-5" />
           문서 봉인 · 검증하기
         </GameButton>
       </div>

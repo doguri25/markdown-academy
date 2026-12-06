@@ -235,7 +235,7 @@ const DialogueConsole = memo(function DialogueConsole({
     <div
       data-vn-console="true"
       onClick={handleNext}
-      className="relative z-20 -mt-10 w-full cursor-pointer border-t border-amber-300/45 bg-gradient-to-t from-[#070B16] via-[#0B1020] to-[#0F172A]/96 px-5 py-5 md:px-10 md:py-6 text-white transition-colors hover:border-amber-200/75"
+      className="relative z-20 -mt-8 w-full shrink-0 cursor-pointer border-t border-amber-300/45 bg-gradient-to-t from-[#070B16] via-[#0B1020] to-[#0F172A]/96 px-5 py-4 text-white transition-colors hover:border-amber-200/75 md:px-8 lg:py-3.5"
     >
       <div className="mx-auto max-w-5xl">
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -270,7 +270,7 @@ const DialogueConsole = memo(function DialogueConsole({
           )}
         </div>
 
-        <p className="min-h-[4.2rem] text-lg md:text-[20px] font-medium leading-[1.75] text-slate-100">
+        <p className="min-h-[3.5rem] text-base font-medium leading-[1.65] text-slate-100 md:text-lg lg:min-h-[3.4rem]">
           {renderInlineMarkdownText(visibleSlice)}
           {isTyping && (
             <span className="ml-1 inline-block h-5 w-1.5 animate-pulse bg-amber-300 align-middle" />
@@ -459,7 +459,7 @@ export function VnStage({
   const showChoiceOverlay = step.type === 'choice' && !selectedChoice;
 
   return (
-    <div className="cyber-clip relative flex min-h-[76vh] w-full flex-col justify-between overflow-hidden border border-amber-300/35 bg-[#0B1020] shadow-[0_20px_50px_rgba(2,6,23,0.65)]">
+    <div className="cyber-clip relative flex min-h-[74dvh] w-full flex-col justify-between overflow-hidden border border-amber-300/35 bg-[#0B1020] shadow-[0_20px_50px_rgba(2,6,23,0.65)] lg:min-h-0 lg:flex-1">
       {/* Background Artwork */}
       <Image
         src={bg.image}
@@ -471,7 +471,7 @@ export function VnStage({
       <div className="absolute inset-0 bg-gradient-to-t from-[#0B1020] via-[#0B1020]/20 to-[#0B1020]/60" />
 
       {/* Top Location & Control Strip */}
-      <div className="relative z-30 flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4">
+      <div className="relative z-30 flex shrink-0 flex-wrap items-center justify-between gap-2 p-2.5 sm:p-3">
         <div className="cyber-clip-sm inline-flex items-center gap-2 border border-amber-300/35 bg-[#0B1020]/90 px-3 py-1.5">
           <MapPin className="h-3.5 w-3.5 shrink-0 text-amber-300" />
           <span className="whitespace-nowrap text-xs font-bold text-amber-100">
@@ -509,7 +509,7 @@ export function VnStage({
       </div>
 
       {/* Borderless Character Stage (Single Centered OR Dual Left/Right Standing) */}
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-end">
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-end overflow-hidden">
         <div
           className={`pointer-events-none relative flex w-full max-w-5xl items-end ${
             showChoiceOverlay ? 'pb-36 sm:pb-40' : ''
@@ -528,9 +528,9 @@ export function VnStage({
                 className={
                   isDualCast
                     ? left.charId === speakerId
-                      ? 'h-[36vh] sm:h-[48vh] md:h-[54vh] max-h-[490px] w-auto'
-                      : 'h-[31vh] sm:h-[42vh] md:h-[46vh] max-h-[420px] w-auto'
-                    : 'h-[44vh] sm:h-[54vh] max-h-[500px] w-auto'
+                      ? 'h-[34vh] sm:h-[42vh] lg:h-[min(44dvh,390px)] w-auto'
+                      : 'h-[29vh] sm:h-[36vh] lg:h-[min(38dvh,340px)] w-auto'
+                    : 'h-[40vh] sm:h-[46vh] lg:h-[min(48dvh,420px)] w-auto'
                 }
               />
             </div>
@@ -549,9 +549,9 @@ export function VnStage({
                 className={
                   isDualCast
                     ? right.charId === speakerId
-                      ? 'h-[36vh] sm:h-[48vh] md:h-[54vh] max-h-[490px] w-auto'
-                      : 'h-[31vh] sm:h-[42vh] md:h-[46vh] max-h-[420px] w-auto'
-                    : 'h-[44vh] sm:h-[54vh] max-h-[500px] w-auto'
+                      ? 'h-[34vh] sm:h-[42vh] lg:h-[min(44dvh,390px)] w-auto'
+                      : 'h-[29vh] sm:h-[36vh] lg:h-[min(38dvh,340px)] w-auto'
+                    : 'h-[40vh] sm:h-[46vh] lg:h-[min(48dvh,420px)] w-auto'
                 }
               />
             </div>
