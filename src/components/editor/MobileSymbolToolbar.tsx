@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 // NOTE: deliberately does NOT import MarkdownEditor/CodeMirror so this toolbar can ship in
 // the initial chunk while the heavy editor stays lazily split.
@@ -45,6 +45,18 @@ export const MobileSymbolToolbar = memo(function MobileSymbolToolbar({
   highlightedKeys?: string[];
 }) {
   const [keyboardOffset, setKeyboardOffset] = useState(0);
+  const lastPointerFireRef = useRef<{ key: string; time: number } | null>(null);
+
+  const fireAction = useCallback(
+    (key: string) => {
+      if (onAction) {
+        onAction(key);
+      } else {
+        actionHandlerRef?.current?.(key);
+      }
+    },
+    [onAction, actionHandlerRef]
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.visualViewport) return;
@@ -93,15 +105,25 @@ export const MobileSymbolToolbar = memo(function MobileSymbolToolbar({
               type="button"
               title={item.title}
               aria-label={item.title}
+              onMouseDown={(e) => {
+                e.preventDefault();
+              }}
               onPointerDown={(e) => {
-                if (e.pointerType === 'mouse') {
+                if (e.pointerType === 'mouse' && e.button === 0) {
                   e.preventDefault();
+                  lastPointerFireRef.current = { key: item.key, time: performance.now() };
+                  fireAction(item.key);
                 }
               }}
-              onClick={() =>
-                onAction ? onAction(item.key) : actionHandlerRef?.current?.(item.key)
-              }
-              className={`cyber-clip-sm shrink-0 min-h-[44px] border px-3.5 py-2 font-mono text-sm font-black active:translate-y-0.5 transition ${
+              onClick={() => {
+                const last = lastPointerFireRef.current;
+                if (last && last.key === item.key && performance.now() - last.time < 500) {
+                  lastPointerFireRef.current = null;
+                  return;
+                }
+                fireAction(item.key);
+              }}
+              className={`cyber-clip-sm shrink-0 min-h-[44px] border px-3.5 py-2 font-mono text-sm font-black active:brightness-95 transition ${
                 isHot
                   ? 'border-amber-200 bg-amber-300 text-slate-950 shadow-sm hover:bg-amber-200'
                   : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 hover:border-amber-400/70'

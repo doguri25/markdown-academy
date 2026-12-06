@@ -22,6 +22,7 @@ import { renderMarkdownToHtml } from '@/engine/markdown/pipeline';
 import { soundManager } from '@/engine/vn/soundManager';
 import { TopHud } from '@/components/game-ui/TopHud';
 import { GameButton } from '@/components/game-ui/GameButton';
+import { EditorHistoryButtons } from '@/components/editor/EditorHistoryButtons';
 import { MobileSymbolToolbar } from '@/components/editor/MobileSymbolToolbar';
 import { useAuthStore } from '@/stores/useAuthStore';
 
@@ -69,6 +70,7 @@ export function SandboxClient() {
   const [code, setCode] = useState(initialContent);
   const [mobileTab, setMobileTab] = useState<'edit' | 'preview'>('edit');
   const [fontSize, setFontSize] = useState(16);
+  const [historyState, setHistoryState] = useState({ canUndo: false, canRedo: false });
   const [copied, setCopied] = useState(false);
   const [banner, setBanner] = useState<Banner>(rune ? { kind: 'rune', title: rune.title } : null);
   const actionHandlerRef = useRef<((key: string) => void) | null>(null);
@@ -302,6 +304,11 @@ export function SandboxClient() {
                 {stats.lines}줄 · {stats.chars.toLocaleString()}자
               </span>
               <div className="flex items-center gap-1.5">
+                <EditorHistoryButtons
+                  canUndo={historyState.canUndo}
+                  canRedo={historyState.canRedo}
+                  actionHandlerRef={actionHandlerRef}
+                />
                 <button
                   type="button"
                   aria-label="글자 작게"
@@ -326,6 +333,7 @@ export function SandboxClient() {
               <MarkdownEditor
                 value={code}
                 onChange={setCode}
+                onHistoryChange={setHistoryState}
                 actionHandlerRef={actionHandlerRef}
                 fontSize={fontSize}
               />

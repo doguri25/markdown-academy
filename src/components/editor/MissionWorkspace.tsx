@@ -27,6 +27,7 @@ import { assetPath } from '@/lib/assetPath';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { GameButton } from '@/components/game-ui/GameButton';
 import { CelebrationOverlay } from '@/components/game-ui/CelebrationOverlay';
+import { EditorHistoryButtons } from '@/components/editor/EditorHistoryButtons';
 import { MobileSymbolToolbar } from '@/components/editor/MobileSymbolToolbar';
 
 const MarkdownEditor = dynamic(
@@ -103,6 +104,7 @@ export function MissionWorkspace({
   const [showTargetPreview, setShowTargetPreview] = useState(false);
   const [internalHintsOpened, setInternalHintsOpened] = useState(0);
   const [fontSize, setFontSize] = useState(16);
+  const [historyState, setHistoryState] = useState({ canUndo: false, canRedo: false });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [gradeAttempt, setGradeAttempt] = useState(0);
   const [gradeResult, setGradeResult] = useState<GradeResult | null>(null);
@@ -480,6 +482,11 @@ export function MissionWorkspace({
               <span>마크다운 원고</span>
             </span>
             <div className="flex items-center gap-1.5">
+              <EditorHistoryButtons
+                canUndo={historyState.canUndo}
+                canRedo={historyState.canRedo}
+                actionHandlerRef={actionHandlerRef}
+              />
               <button
                 type="button"
                 aria-label="글자 작게"
@@ -511,6 +518,7 @@ export function MissionWorkspace({
               value={code}
               onChange={handleCodeChange}
               onSubmitShortcut={() => void handleGrade()}
+              onHistoryChange={setHistoryState}
               actionHandlerRef={actionHandlerRef}
               fontSize={fontSize}
             />

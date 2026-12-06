@@ -1,16 +1,34 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Annotation, Compartment, EditorState, type ChangeSpec } from '@codemirror/state';
+import { Annotation, Compartment, EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, placeholder } from '@codemirror/view';
-import { defaultKeymap, history, historyKeymap, indentLess, indentMore } from '@codemirror/commands';
+import {
+  defaultKeymap,
+  history,
+  historyKeymap,
+  indentLess,
+  indentMore,
+  redo,
+  redoDepth,
+  undo,
+  undoDepth,
+} from '@codemirror/commands';
 import { markdown } from '@codemirror/lang-markdown';
+import {
+  LINE_PREFIX_KEYS,
+  WRAP_PAIRS,
+  computeLinePrefixSpec,
+  computeWrapSpec,
+  type WrapActionKey,
+} from '@/engine/markdown/editorActions';
 import { soundManager } from '@/engine/vn/soundManager';
 
 interface MarkdownEditorProps {
   value: string;
   onChange: (next: string) => void;
   onSubmitShortcut?: () => void;
+  onHistoryChange?: (state: { canUndo: boolean; canRedo: boolean }) => void;
   editorViewRef?: React.MutableRefObject<EditorView | null>;
   /** Receives a toolbar dispatcher so parents can trigger actions without importing CodeMirror. */
   actionHandlerRef?: React.MutableRefObject<((key: string) => void) | null>;
@@ -33,6 +51,7 @@ export function MarkdownEditor({
   value,
   onChange,
   onSubmitShortcut,
+  onHistoryChange,
   editorViewRef,
   actionHandlerRef,
   fontSize = 16,
@@ -42,9 +61,13 @@ export function MarkdownEditor({
   const fontCompartmentRef = useRef(new Compartment());
   const onChangeRef = useRef(onChange);
   const onSubmitRef = useRef(onSubmitShortcut);
+  const onHistoryChangeRef = useRef(onHistoryChange);
   const lastEmittedRef = useRef(value);
+  const lastCanUndoRef = useRef(false);
+  const lastCanRedoRef = useRef(false);
   onChangeRef.current = onChange;
   onSubmitRef.current = onSubmitShortcut;
+  onHistoryChangeRef.current = onHistoryChange;
 
   useEffect(() => {
     if (!hostRef.current) return;
@@ -90,6 +113,14 @@ export function MarkdownEditor({
         baseTheme,
         fontCompartmentRef.current.of(createFontTheme(fontSize)),
         EditorView.updateListener.of((update) => {
+          const canUndo = undoDepth(update.state) > 0;
+          const canRedo = redoDepth(update.state) > 0;
+          if (canUndo !== lastCanUndoRef.current || canRedo !== lastCanRedoRef.current) {
+            lastCanUndoRef.current = canUndo;
+            lastCanRedoRef.current = canRedo;
+            onHistoryChangeRef.current?.({ canUndo, canRedo });
+          }
+
           if (!update.docChanged) return;
           const isExternalSync = update.transactions.some((tr) =>
             tr.annotation(externalSyncAnnotation)
@@ -110,6 +141,10 @@ export function MarkdownEditor({
     });
     viewRef.current = view;
     lastEmittedRef.current = value;
+    lastCanUndoRef.current = false;
+    lastCanRedoRef.current = false;
+    onHistoryChangeRef.current?.({ canUndo: false, canRedo: false });
+
     if (editorViewRef) {
       editorViewRef.current = view;
     }
@@ -164,9 +199,48 @@ export function MarkdownEditor({
   );
 }
 
+/**
+ * Ensures any freshly dragged/double-clicked DOM selection in `contentDOM` is
+ * flushed into CodeMirror's `state.selection` BEFORE `view.focus()` runs.
+ */
+function syncDomSelectionIfNeeded(view: EditorView): void {
+  const doc = view.dom.ownerDocument;
+  const domSel = doc.getSelection();
+  if (!domSel || domSel.rangeCount === 0 || !domSel.anchorNode || !domSel.focusNode) {
+    return;
+  }
+  if (!view.contentDOM.contains(domSel.anchorNode) || !view.contentDOM.contains(domSel.focusNode)) {
+    return;
+  }
+  try {
+    const anchor = view.posAtDOM(domSel.anchorNode, domSel.anchorOffset);
+    const head = view.posAtDOM(domSel.focusNode, domSel.focusOffset);
+    const cur = view.state.selection.main;
+    if (anchor !== cur.anchor || head !== cur.head) {
+      view.dispatch({ selection: { anchor, head } });
+    }
+  } catch {
+    // Fallback cleanly to CodeMirror state if a DOM node is transient
+  }
+}
+
 export function applySmartMarkdownAction(view: EditorView | null, actionKey: string): void {
   if (!view) return;
   soundManager.playSfx('toolbar');
+
+  if (actionKey === 'UNDO') {
+    view.focus();
+    undo(view);
+    return;
+  }
+  if (actionKey === 'REDO') {
+    view.focus();
+    redo(view);
+    return;
+  }
+
+  // Sync any pending DOM selection before focusing, since view.focus() resets DOM selection to state.
+  syncDomSelectionIfNeeded(view);
   view.focus();
 
   if (actionKey === 'INDENT') {
@@ -178,34 +252,27 @@ export function applySmartMarkdownAction(view: EditorView | null, actionKey: str
     return;
   }
 
-  const sel = view.state.selection.main;
-  const selectedText = view.state.sliceDoc(sel.from, sel.to);
-
   if (LINE_PREFIX_KEYS.has(actionKey)) {
-    applyLinePrefix(view, actionKey);
-    return;
-  }
-  const wrapPairs: Record<string, [string, string, string]> = {
-    '**': ['**', '**', '굵은글씨'],
-    '*': ['*', '*', '기울임'],
-    '~~': ['~~', '~~', '취소선'],
-    '`': ['`', '`', '코드'],
-  };
-
-  if (wrapPairs[actionKey]) {
-    const [prefix, suffix, fallback] = wrapPairs[actionKey]!;
-    const inner = selectedText || fallback;
-    const insert = `${prefix}${inner}${suffix}`;
-    view.dispatch({
-      changes: { from: sel.from, to: sel.to, insert },
-      selection: {
-        anchor: sel.from + prefix.length,
-        head: sel.from + prefix.length + inner.length,
-      },
-    });
+    const spec = computeLinePrefixSpec(view.state, actionKey);
+    if (spec) {
+      view.dispatch({ ...spec, scrollIntoView: true });
+    }
     return;
   }
 
+  const sel = view.state.selection.main;
+  if (actionKey in WRAP_PAIRS) {
+    const spec = computeWrapSpec(
+      view.state.doc.toString(),
+      sel.from,
+      sel.to,
+      actionKey as WrapActionKey
+    );
+    view.dispatch({ ...spec, scrollIntoView: true });
+    return;
+  }
+
+  const selectedText = view.state.sliceDoc(sel.from, sel.to);
   const templates: Record<string, string> = {
     '---': '\n---\n',
     '\\': '\\*',
@@ -222,70 +289,6 @@ export function applySmartMarkdownAction(view: EditorView | null, actionKey: str
   view.dispatch({
     changes: { from: sel.from, to: sel.to, insert },
     selection: { anchor: sel.from + insert.length },
-  });
-}
-
-const LINE_PREFIX_KEYS = new Set(['# ', '## ', '- ', '1. ', '> ', '- [ ] ']);
-const LIST_MARKER_RE = /^(?:[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d+[.)]\s+|>\s?)/;
-const HEADING_RE = /^#{1,6}\s+/;
-
-/**
- * Block-level prefix: applied at the start of every line touched by the selection
- * (after indentation) instead of replacing selected text. Re-applying the same
- * prefix toggles it off; a different heading/list marker is swapped in place.
- */
-function applyLinePrefix(view: EditorView, actionKey: string): void {
-  const { state } = view;
-  const sel = state.selection.main;
-  const startLine = state.doc.lineAt(sel.from);
-  let endLine = state.doc.lineAt(sel.to);
-  if (!sel.empty && endLine.number > startLine.number && sel.to === endLine.from) {
-    endLine = state.doc.line(endLine.number - 1);
-  }
-  const multiLine = endLine.number > startLine.number;
-
-  const changes: ChangeSpec[] = [];
-  let ordinal = 0;
-  for (let ln = startLine.number; ln <= endLine.number; ln++) {
-    const line = state.doc.line(ln);
-    if (multiLine && line.text.trim().length === 0) continue;
-    const indent = /^\s*/.exec(line.text)?.[0] ?? '';
-    const body = line.text.slice(indent.length);
-    const from = line.from + indent.length;
-
-    if (actionKey === '# ' || actionKey === '## ') {
-      const m = HEADING_RE.exec(body);
-      if (m && m[0] === actionKey) {
-        changes.push({ from, to: from + m[0].length, insert: '' });
-      } else {
-        changes.push({ from, to: from + (m ? m[0].length : 0), insert: actionKey });
-      }
-      continue;
-    }
-
-    const prefix = actionKey === '1. ' ? `${++ordinal}. ` : actionKey;
-    const m = LIST_MARKER_RE.exec(body);
-    const sameKind = m
-      ? actionKey === '1. '
-        ? /^\d+[.)]\s+$/.test(m[0])
-        : m[0] === actionKey
-      : false;
-    if (m && sameKind) {
-      changes.push({ from, to: from + m[0].length, insert: '' });
-    } else {
-      // Quotes nest in front of list markers; list markers swap each other.
-      const replaceLen = m && actionKey !== '> ' && !m[0].startsWith('>') ? m[0].length : 0;
-      changes.push({ from, to: from + replaceLen, insert: prefix });
-    }
-  }
-
-  if (changes.length === 0) return;
-  const changeSet = state.changes(changes);
-  view.dispatch({
-    changes: changeSet,
-    selection: sel.empty
-      ? { anchor: changeSet.mapPos(sel.head, 1) }
-      : { anchor: changeSet.mapPos(startLine.from, -1), head: changeSet.mapPos(endLine.to, 1) },
     scrollIntoView: true,
   });
 }
