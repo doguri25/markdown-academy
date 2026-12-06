@@ -1,6 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BGM_TRACK_TITLES, getTrackForStage, type BgmTrack } from '@/engine/vn/soundManager';
-import { EXPRESSION_META, type ActionType, type Expression } from '@/engine/vn/types';
+import {
+  CHARACTERS,
+  EXPRESSION_META,
+  getCharacterPortrait,
+  type ActionType,
+  type CharacterId,
+  type Expression,
+} from '@/engine/vn/types';
 import { ALL_STAGES, CHAPTERS, getNextStageId, getStageById } from '@/engine/curriculum';
 import { computeDualStageSlots } from '@/components/vn/VnStage';
 
@@ -14,6 +23,10 @@ const VALID_ACTIONS = new Set<ActionType>([
   'shake',
   'lean-in',
   'step-back',
+  'wave',
+  'cheer',
+  'ponder',
+  'present',
 ]);
 
 describe('8-Track Music Mapping & Stage Choreography', () => {
@@ -60,5 +73,33 @@ describe('8-Track Music Mapping & Stage Choreography', () => {
     const slots = computeDualStageSlots(st01.steps, 0);
     expect(slots.left?.charId).toBe('luna');
     expect(slots.right?.charId).toBe('pico');
+  });
+
+  it('maps every character expression to an existing .webp file and removes fierce sera-happy', () => {
+    const publicDir = path.join(process.cwd(), 'public');
+    expect(fs.existsSync(path.join(publicDir, 'assets/chars/sera-happy.webp'))).toBe(false);
+
+    const distinctByChar: Record<string, Set<string>> = {};
+    for (const charId of ['luna', 'kain', 'pico', 'sera'] as CharacterId[]) {
+      const files = new Set<string>();
+      for (const exp of VALID_EXPRESSIONS) {
+        const portraitPath = getCharacterPortrait(charId, exp);
+        expect(portraitPath, `Missing portrait for ${charId}:${exp}`).toBeTruthy();
+        expect(portraitPath).toMatch(/\.webp$/);
+        const rel = portraitPath!.replace(/^\/+/, '');
+        expect(
+          fs.existsSync(path.join(publicDir, rel)),
+          `Missing file on disk: public/${rel}`
+        ).toBe(true);
+        files.add(rel);
+      }
+      distinctByChar[charId] = files;
+    }
+
+    expect(distinctByChar.luna!.size).toBe(5);
+    expect(distinctByChar.kain!.size).toBe(5);
+    expect(distinctByChar.pico!.size).toBe(4);
+    expect(distinctByChar.sera!.has('assets/chars/sera-default.webp')).toBe(true);
+    expect(CHARACTERS.sera.image).toContain('sera-default.webp');
   });
 });

@@ -166,12 +166,12 @@ body {
 }
 .vn-act {
   transform-origin: bottom center;
-  animation-duration: 260ms;
-  animation-timing-function: ease-out;
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   animation-fill-mode: both;
 }
 .vn-act-multi {
-  animation-duration: 420ms;
+  animation-duration: 600ms;
 }
 .vn-act-enter-left { animation-name: vnActEnterLeft; }
 .vn-act-enter-right { animation-name: vnActEnterRight; }
@@ -180,6 +180,10 @@ body {
 .vn-act-shake { animation-name: vnActShake; }
 .vn-act-lean-in { animation-name: vnActLeanIn; }
 .vn-act-step-back { animation-name: vnActStepBack; }
+.vn-act-wave { animation-name: vnActWave; }
+.vn-act-cheer { animation-name: vnActCheer; }
+.vn-act-ponder { animation-name: vnActPonder; }
+.vn-act-present { animation-name: vnActPresent; }
 .vn-act-happy { animation-name: vnActHappy; }
 .vn-act-surprised { animation-name: vnActSurprised; }
 .vn-act-thinking { animation-name: vnActThinking; }
@@ -187,67 +191,131 @@ body {
 .vn-act-confident { animation-name: vnActConfident; }
 .vn-act-idle { animation-name: vnActIdle; }
 
+@keyframes vnIdleBreathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.012);
+  }
+}
+.vn-idle-breathe {
+  transform-origin: bottom center;
+  animation: vnIdleBreathe 3.6s ease-in-out infinite;
+}
+
+@keyframes vnEmotePop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.45) rotate(-10deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.12) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+.vn-emote-pop {
+  animation: vnEmotePop 520ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
 @keyframes vnActEnterLeft {
-  from { opacity: 0; transform: translateX(-48px) scale(0.98); }
-  to { opacity: 1; transform: translateX(0) scale(1.02); }
+  0% { opacity: 0; transform: translateX(-64px) scale(0.96) rotate(-1.5deg); }
+  70% { opacity: 1; transform: translateX(6px) scale(1.03) rotate(0.6deg); }
+  100% { opacity: 1; transform: translateX(0) scale(1.02) rotate(0deg); }
 }
 @keyframes vnActEnterRight {
-  from { opacity: 0; transform: translateX(48px) scale(0.98); }
-  to { opacity: 1; transform: translateX(0) scale(1.02); }
+  0% { opacity: 0; transform: translateX(64px) scale(0.96) rotate(1.5deg); }
+  70% { opacity: 1; transform: translateX(-6px) scale(1.03) rotate(-0.6deg); }
+  100% { opacity: 1; transform: translateX(0) scale(1.02) rotate(0deg); }
 }
 @keyframes vnActNod {
-  0% { transform: translateY(0) scale(1); }
-  25% { transform: translateY(8px) scale(1.01); }
-  50% { transform: translateY(0) scale(1.02); }
-  75% { transform: translateY(5px) scale(1.025); }
-  100% { transform: translateY(0) scale(1.03); }
+  0% { transform: translateY(0) scale(1.01); }
+  25% { transform: translateY(12px) scale(1.02) rotate(0.6deg); }
+  50% { transform: translateY(-2px) scale(1.03); }
+  75% { transform: translateY(9px) scale(1.025) rotate(0.4deg); }
+  100% { transform: translateY(0) scale(1.03) rotate(0deg); }
 }
 @keyframes vnActJump {
-  0% { transform: translateY(4px) scale(1); }
-  25% { transform: translateY(-14px) scale(1.02); }
-  50% { transform: translateY(0) scale(1.03); }
-  75% { transform: translateY(-6px) scale(1.035); }
-  100% { transform: translateY(0) scale(1.04); }
+  0% { transform: translateY(6px) scale(1.04, 0.96); }
+  30% { transform: translateY(-22px) scale(0.98, 1.05); }
+  58% { transform: translateY(2px) scale(1.04, 0.98); }
+  78% { transform: translateY(-10px) scale(1.02, 1.03); }
+  100% { transform: translateY(0) scale(1.03); }
 }
 @keyframes vnActShake {
   0% { transform: translateX(0) scale(1.03); }
-  20% { transform: translateX(-8px) scale(1.03); }
-  40% { transform: translateX(8px) scale(1.03); }
-  60% { transform: translateX(-5px) scale(1.03); }
-  80% { transform: translateX(5px) scale(1.03); }
-  100% { transform: translateX(0) scale(1.03); }
+  18% { transform: translateX(-14px) rotate(-1.4deg) scale(1.03); }
+  36% { transform: translateX(13px) rotate(1.4deg) scale(1.03); }
+  54% { transform: translateX(-9px) rotate(-0.8deg) scale(1.03); }
+  74% { transform: translateX(7px) rotate(0.6deg) scale(1.03); }
+  100% { transform: translateX(0) rotate(0deg) scale(1.03); }
 }
 @keyframes vnActLeanIn {
-  from { opacity: 0.95; transform: translateY(6px) scale(0.98); }
-  to { opacity: 1; transform: translateY(2px) scale(1.06); }
+  0% { opacity: 0.94; transform: translateY(10px) scale(0.97); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.08); }
+  100% { opacity: 1; transform: translateY(2px) scale(1.06); }
 }
 @keyframes vnActStepBack {
-  from { opacity: 0.95; transform: scale(1.02); }
-  to { opacity: 1; transform: translateY(4px) scale(0.97) rotate(-0.6deg); }
+  0% { opacity: 0.95; transform: scale(1.04); }
+  50% { opacity: 1; transform: translateX(-8px) translateY(6px) scale(0.96) rotate(-1.5deg); }
+  100% { opacity: 1; transform: translateY(4px) scale(0.97) rotate(-0.8deg); }
+}
+@keyframes vnActWave {
+  0% { transform: translateY(4px) rotate(0deg) scale(1); }
+  25% { transform: translateY(-6px) rotate(-2.4deg) scale(1.03); }
+  55% { transform: translateY(-4px) rotate(2.4deg) scale(1.04); }
+  80% { transform: translateY(-2px) rotate(-1.2deg) scale(1.03); }
+  100% { transform: translateY(0) rotate(0deg) scale(1.03); }
+}
+@keyframes vnActCheer {
+  0% { transform: translateY(6px) scale(1.02, 0.97); }
+  28% { transform: translateY(-18px) rotate(-1.5deg) scale(1.05); }
+  56% { transform: translateY(0) rotate(1.5deg) scale(1.03); }
+  78% { transform: translateY(-10px) rotate(-0.8deg) scale(1.04); }
+  100% { transform: translateY(0) rotate(0deg) scale(1.03); }
+}
+@keyframes vnActPonder {
+  0% { transform: translateX(0) rotate(0deg) scale(1); }
+  45% { transform: translateX(-6px) translateY(3px) rotate(-2.2deg) scale(1.02); }
+  100% { transform: translateX(-3px) translateY(2px) rotate(-1.4deg) scale(1.02); }
+}
+@keyframes vnActPresent {
+  0% { transform: translateX(-10px) scale(0.98); }
+  65% { transform: translateX(6px) translateY(-4px) rotate(1.1deg) scale(1.05); }
+  100% { transform: translateX(2px) translateY(0) rotate(0.4deg) scale(1.04); }
 }
 @keyframes vnActHappy {
-  from { opacity: 0.92; transform: translateY(6px) scale(1); }
-  to { opacity: 1; transform: translateY(0) scale(1.03); }
+  0% { opacity: 0.92; transform: translateY(8px) scale(0.99); }
+  55% { opacity: 1; transform: translateY(-8px) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1.03); }
 }
 @keyframes vnActSurprised {
-  0% { opacity: 0.92; transform: translateY(3px) scale(0.99); }
-  50% { opacity: 1; transform: translateY(-8px) scale(1.03); }
+  0% { opacity: 0.92; transform: translateY(4px) scale(0.98); }
+  40% { opacity: 1; transform: translateY(-16px) scale(1.05); }
+  72% { opacity: 1; transform: translateY(2px) scale(1.03); }
   100% { opacity: 1; transform: translateY(0) scale(1.04); }
 }
 @keyframes vnActThinking {
-  from { opacity: 0.92; transform: translateX(-4px) scale(1); }
-  to { opacity: 1; transform: translateX(0) scale(1.02) rotate(-1deg); }
+  0% { opacity: 0.92; transform: translateX(0) scale(1); }
+  60% { opacity: 1; transform: translateX(-5px) rotate(-1.8deg) scale(1.02); }
+  100% { opacity: 1; transform: translateX(-2px) rotate(-1.2deg) scale(1.02); }
 }
 @keyframes vnActSerious {
-  from { opacity: 0.92; transform: translateY(4px) scale(1); }
-  to { opacity: 1; transform: translateY(2px) scale(1.04); }
+  0% { opacity: 0.92; transform: translateY(8px) scale(0.99); }
+  100% { opacity: 1; transform: translateY(2px) scale(1.05); }
 }
 @keyframes vnActConfident {
-  from { opacity: 0.92; transform: translateX(6px) scale(1); }
-  to { opacity: 1; transform: translateX(0) scale(1.04) rotate(0.8deg); }
+  0% { opacity: 0.92; transform: translateX(-6px) scale(1); }
+  60% { opacity: 1; transform: translateX(4px) rotate(1.1deg) scale(1.05); }
+  100% { opacity: 1; transform: translateX(0) rotate(0.6deg) scale(1.04); }
 }
 @keyframes vnActIdle {
-  from { opacity: 0.92; transform: translateY(4px) scale(1); }
+  from { opacity: 0.92; transform: translateY(6px) scale(1); }
   to { opacity: 1; transform: translateY(0) scale(1.02); }
 }
 

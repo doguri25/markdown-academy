@@ -63,7 +63,7 @@ export default function HomePage() {
               { name: '루나', role: '수석 기록관', src: assetPath('/assets/chars/luna-default.webp') },
               { name: '케인', role: '길드 마스터', src: assetPath('/assets/chars/kain-default.webp') },
               { name: '피코', role: '견습 기록관', src: assetPath('/assets/chars/pico-default.webp') },
-              { name: '세라', role: '전략 총괄', src: assetPath('/assets/chars/sera-happy.webp') },
+              { name: '세라', role: '전략 총괄', src: assetPath('/assets/chars/sera-default.webp') },
             ].map((c) => (
               <div key={c.name} className="group flex flex-col items-center">
                 <img

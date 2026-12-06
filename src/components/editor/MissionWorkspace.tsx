@@ -524,7 +524,7 @@ export function MissionWorkspace({
         <div className="card-game shrink-0 border-rose-500/55 bg-rose-500/10 p-3 lg:max-h-28 lg:overflow-y-auto">
           <div className="flex items-end gap-3">
             <img
-              src={assetPath('/assets/chars/pico-default.webp')}
+              src={assetPath('/assets/chars/pico-thinking.webp')}
               alt="피코"
               decoding="async"
               className="vn-sprite-mask hidden h-20 w-auto shrink-0 object-contain object-bottom sm:block lg:h-16"

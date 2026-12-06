@@ -7,6 +7,7 @@ import {
   BACKGROUNDS,
   CHARACTERS,
   EXPRESSION_META,
+  getCharacterPortrait,
   type ActionType,
   type BackgroundId,
   type CharacterId,
@@ -435,6 +436,28 @@ export function VnStage({
     return () => window.removeEventListener('keydown', onKey);
   }, [pendingChoiceOptions, showLog, handleChoose]);
 
+  // Preload upcoming step portraits so expression swaps never flicker
+  useEffect(() => {
+    const urls = new Set<string>();
+    for (let offset = 1; offset <= 2; offset++) {
+      const next = steps[currentStepIdx + offset];
+      if (!next || next.type === 'mission' || next.type === 'reward') continue;
+      if (next.type === 'dialogue') {
+        const u = getCharacterPortrait(next.speaker, next.expression ?? 'default');
+        if (u) urls.add(u);
+      } else if (next.type === 'choice') {
+        for (const opt of next.options) {
+          const u = getCharacterPortrait(next.speaker, opt.reactionExpression);
+          if (u) urls.add(u);
+        }
+      }
+    }
+    urls.forEach((src) => {
+      const img = new window.Image();
+      img.src = src;
+    });
+  }, [steps, currentStepIdx]);
+
   if (!step || (step.type !== 'dialogue' && step.type !== 'choice')) {
     return null;
   }
@@ -457,6 +480,12 @@ export function VnStage({
 
   const isDualCast = Boolean(left && right);
   const showChoiceOverlay = step.type === 'choice' && !selectedChoice;
+  const beatKey = `${currentStepIdx}-${selectedChoice?.label ?? ''}`;
+  const reactionAction: ActionType | undefined = selectedChoice
+    ? selectedChoice.isCorrect
+      ? 'cheer'
+      : 'nod'
+    : undefined;
 
   return (
     <div className="cyber-clip relative flex min-h-[74dvh] w-full flex-col justify-between overflow-hidden border border-amber-300/35 bg-[#0B1020] shadow-[0_20px_50px_rgba(2,6,23,0.65)] lg:min-h-0 lg:flex-1">
@@ -523,7 +552,10 @@ export function VnStage({
                 speakerId={left.charId}
                 name={CHARACTERS[left.charId].name}
                 expression={left.charId === speakerId ? expression : left.expression}
-                action={left.charId === speakerId ? left.action : 'none'}
+                action={
+                  left.charId === speakerId ? (reactionAction ?? left.action) : 'none'
+                }
+                beatKey={beatKey}
                 dimmed={speakerId === 'narrator' || (isDualCast && left.charId !== speakerId)}
                 className={
                   isDualCast
@@ -544,7 +576,10 @@ export function VnStage({
                 speakerId={right.charId}
                 name={CHARACTERS[right.charId].name}
                 expression={right.charId === speakerId ? expression : right.expression}
-                action={right.charId === speakerId ? right.action : 'none'}
+                action={
+                  right.charId === speakerId ? (reactionAction ?? right.action) : 'none'
+                }
+                beatKey={beatKey}
                 dimmed={speakerId === 'narrator' || (isDualCast && right.charId !== speakerId)}
                 className={
                   isDualCast

@@ -20,7 +20,11 @@ export type ActionType =
   | 'jump'
   | 'shake'
   | 'lean-in'
-  | 'step-back';
+  | 'step-back'
+  | 'wave'
+  | 'cheer'
+  | 'ponder'
+  | 'present';
 
 export type BackgroundId = 'academy-gate' | 'magic-library' | 'guild-workshop' | 'grand-hall';
 
@@ -61,13 +65,13 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     image: '/assets/chars/luna-default.webp',
     portraits: {
       default: '/assets/chars/luna-default.webp',
-      happy: '/assets/chars/luna-default.webp',
-      surprised: '/assets/chars/luna-default.webp',
-      thinking: '/assets/chars/luna-default.webp',
-      celebrate: '/assets/chars/luna-default.webp',
-      serious: '/assets/chars/luna-default.webp',
-      confident: '/assets/chars/luna-default.webp',
-      encouraging: '/assets/chars/luna-default.webp',
+      happy: '/assets/chars/luna-happy.webp',
+      surprised: '/assets/chars/luna-surprised.webp',
+      thinking: '/assets/chars/luna-thinking.webp',
+      celebrate: '/assets/chars/luna-happy.webp',
+      serious: '/assets/chars/luna-serious.webp',
+      confident: '/assets/chars/luna-serious.webp',
+      encouraging: '/assets/chars/luna-happy.webp',
     },
     accentColor: '#0891B2',
   },
@@ -79,13 +83,13 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     image: '/assets/chars/kain-default.webp',
     portraits: {
       default: '/assets/chars/kain-default.webp',
-      happy: '/assets/chars/kain-default.webp',
-      surprised: '/assets/chars/kain-default.webp',
-      thinking: '/assets/chars/kain-default.webp',
-      celebrate: '/assets/chars/kain-default.webp',
-      serious: '/assets/chars/kain-default.webp',
-      confident: '/assets/chars/kain-default.webp',
-      encouraging: '/assets/chars/kain-default.webp',
+      happy: '/assets/chars/kain-happy.webp',
+      surprised: '/assets/chars/kain-serious.webp',
+      thinking: '/assets/chars/kain-thinking.webp',
+      celebrate: '/assets/chars/kain-happy.webp',
+      serious: '/assets/chars/kain-serious.webp',
+      confident: '/assets/chars/kain-confident.webp',
+      encouraging: '/assets/chars/kain-confident.webp',
     },
     accentColor: '#CA8A04',
   },
@@ -97,13 +101,13 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     image: '/assets/chars/pico-default.webp',
     portraits: {
       default: '/assets/chars/pico-default.webp',
-      happy: '/assets/chars/pico-default.webp',
-      surprised: '/assets/chars/pico-default.webp',
-      thinking: '/assets/chars/pico-default.webp',
-      celebrate: '/assets/chars/pico-default.webp',
-      serious: '/assets/chars/pico-default.webp',
-      confident: '/assets/chars/pico-default.webp',
-      encouraging: '/assets/chars/pico-default.webp',
+      happy: '/assets/chars/pico-happy.webp',
+      surprised: '/assets/chars/pico-surprised.webp',
+      thinking: '/assets/chars/pico-thinking.webp',
+      celebrate: '/assets/chars/pico-happy.webp',
+      serious: '/assets/chars/pico-thinking.webp',
+      confident: '/assets/chars/pico-happy.webp',
+      encouraging: '/assets/chars/pico-happy.webp',
     },
     accentColor: '#EA580C',
   },
@@ -115,12 +119,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     image: '/assets/chars/sera-default.webp',
     portraits: {
       default: '/assets/chars/sera-default.webp',
-      happy: '/assets/chars/sera-happy.webp',
-      surprised: '/assets/chars/sera-happy.webp',
+      happy: '/assets/chars/sera-default.webp',
+      surprised: '/assets/chars/sera-default.webp',
       thinking: '/assets/chars/sera-default.webp',
-      celebrate: '/assets/chars/sera-happy.webp',
+      celebrate: '/assets/chars/sera-default.webp',
       serious: '/assets/chars/sera-default.webp',
-      confident: '/assets/chars/sera-happy.webp',
+      confident: '/assets/chars/sera-default.webp',
       encouraging: '/assets/chars/sera-default.webp',
     },
     accentColor: '#0F766E',
