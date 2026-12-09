@@ -303,11 +303,11 @@ export function MissionWorkspace({
       {/* Mission Header */}
       <div className="card-game cyber-clip relative shrink-0 p-3.5 lg:px-4 lg:py-2.5">
         <div className="pointer-events-none absolute left-0 top-0 h-1 w-24 bg-amber-300" />
-        <div className="flex flex-wrap items-start justify-between gap-2.5">
+        <div className="flex flex-col gap-2.5 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`cyber-clip-sm px-2.5 py-0.5 font-mono text-xs font-black ${
+                className={`cyber-clip-sm shrink-0 px-2.5 py-0.5 font-mono text-xs font-black ${
                   stage.isBoss ? 'bg-rose-600 text-white' : 'bg-amber-300 text-slate-950'
                 }`}
               >
@@ -315,12 +315,12 @@ export function MissionWorkspace({
               </span>
               <h2 className="text-base font-black tracking-tight md:text-xl">{mission.title}</h2>
             </div>
-            <p className="mt-1 text-xs font-medium leading-relaxed text-[var(--text-sub)] md:text-sm">
+            <p className="mt-1 break-keep text-xs font-medium leading-relaxed text-[var(--text-sub)] md:text-sm">
               {renderInlineMarkdownText(mission.instruction)}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 md:shrink-0">
             <button
               type="button"
               aria-pressed={showTargetPreview}
@@ -370,7 +370,7 @@ export function MissionWorkspace({
             {mission.hints.slice(0, hintsOpened).map((hint, i) => (
               <div key={i} className="flex items-start gap-2 text-sm font-medium">
                 <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
-                <div>
+                <div className="min-w-0 flex-1 break-words">
                   <span className="mr-1.5 font-mono text-xs font-black text-amber-800 dark:text-amber-300">
                     단서 {i + 1}:
                   </span>
@@ -476,7 +476,7 @@ export function MissionWorkspace({
             mobileTab === 'preview' ? 'hidden lg:flex' : 'flex'
           }`}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             <span className="flex items-center gap-1.5 text-sm font-black text-sky-700 dark:text-sky-300">
               <PenLine className="h-4 w-4" />
               <span>마크다운 원고</span>
@@ -561,7 +561,7 @@ export function MissionWorkspace({
                 gradeResult.score < 50 ? 'vn-act-flustered vn-act-multi' : 'vn-act-ponder'
               } hidden h-20 w-auto shrink-0 object-contain object-bottom sm:block lg:h-16`}
             />
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="cyber-clip-sm bg-rose-600 px-2.5 py-0.5 text-xs font-black text-white">
                   문법 검증 리포트 · 피코

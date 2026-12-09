@@ -185,7 +185,7 @@ export function PlayStageClient({
               <span>스토리 다시보기</span>
             </button>
           ) : (
-            <div className="w-24" />
+            <div className="hidden w-24 sm:block" />
           )}
         </div>
 
